@@ -153,6 +153,21 @@ check('savedSegments and resolveSegment', () => {
   assert.strictEqual(get(`CHCSApp.resolveSegment('book', ['all','food','movie'])`), 'all');
   assert.strictEqual(get(`CHCSApp.resolveSegment('book', [])`), 'all');
 });
+check('_savedItems skips unknown and inherited types', () => {
+  // A hand-edited store or a crafted sync code can carry any key; Saved must
+  // still paint the valid ones instead of throwing.
+  const keys = ['constructor:x', 'toString:y', 'nope:z', 'food:meal-001', 'book:book-999999'];
+  const r = get(`CHCSApp.prototype._savedItems.call({ favorites: new Set(${JSON.stringify(keys)}) }).map(f => f.type + ':' + f.item.id)`);
+  assert.deepStrictEqual(r, ['food:meal-001']);
+});
+
+// ── Account ───────────────────────────────────────────────
+check('avatarHTML: initial, or the person glyph without a name', () => {
+  assert.strictEqual(get(`CHCSApp.avatarHTML('steven')`), 'S');
+  assert.strictEqual(get(`CHCSApp.avatarHTML('<b')`), '&lt;');
+  assert.ok(get(`CHCSApp.avatarHTML('')`).startsWith('<svg class="glyph"'));
+  assert.ok(get(`CHCSApp.avatarHTML(null)`).startsWith('<svg class="glyph"'));
+});
 
 // ── Report ────────────────────────────────────────────────
 if (failures.length) {

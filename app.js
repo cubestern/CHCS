@@ -232,6 +232,12 @@ class CHCSApp {
     return `<span class="fact-tile" data-cat="${cat}"><i>${t(f.label)}</i><b${f.long ? ' class="long"' : ''}>${f.value}</b></span>`;
   }
 
+  // The Account avatar: the name's initial, or the person glyph while there is
+  // no name (an emoji here would be stripped and leave an empty circle).
+  static avatarHTML(name) {
+    return name ? CHCSApp.prototype._esc(String(name)[0].toUpperCase()) : glyph('person', 26);
+  }
+
   // Saved's filter: 'all' plus each saved type in a fixed order, or nothing
   // at all when everything saved is of one type.
   static savedSegments(types) {
@@ -1857,7 +1863,10 @@ class CHCSApp {
     const pools = { food: MEALS, movie: MOVIES, book: BOOKS, travel: TRAVEL };
     return [...this.favorites].map(key => {
       const [type, id] = key.split(':');
-      const item = pools[type] && pools[type].find(x => x.id === id);
+      // Own keys only: a key such as "constructor:x" would otherwise reach
+      // Object.prototype and throw, leaving Saved blank.
+      const pool = Object.prototype.hasOwnProperty.call(pools, type) ? pools[type] : null;
+      const item = pool && pool.find(x => x.id === id);
       return item ? { type, item } : null;
     }).filter(Boolean);
   }
@@ -1915,7 +1924,7 @@ class CHCSApp {
     this._screen.innerHTML = `
       <section class="view" style="animation:fadeInUp .3s ease">
         <div class="account-head">
-          <div class="account-avatar account-avatar-sm">${this.userName ? this._esc(this.userName[0].toUpperCase()) : '👤'}</div>
+          <div class="account-avatar account-avatar-sm">${CHCSApp.avatarHTML(this.userName)}</div>
           <div class="account-head-text">
             <input class="account-name-input" id="accountName" type="text" placeholder="${t('Add your name')}"
               value="${this._esc(this.userName)}" maxlength="20" autocomplete="off"

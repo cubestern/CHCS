@@ -2588,6 +2588,8 @@ button {
   padding-top: 8px;
 }
 
+.account-avatar .glyph { color: var(--text-tertiary); }
+
 .account-avatar-sm {
   font-size: 1.5rem;
   width: 56px;
@@ -4791,6 +4793,9 @@ button.ob-skip:hover { color: var(--teal); }
 [data-design="quiet"] .accepted-icon,
 [data-design="quiet"] .history-icon,
 [data-design="quiet"] .ob-emoji { display: none; }
+
+/* Quiet showed an empty avatar circle before the glyph set; it gains no icon. */
+[data-design="quiet"] .account-avatar .glyph { display: none; }
 
 /* Tiles in quiet: ink glyphs on a flat card with a hairline, no porcelain. */
 [data-design="quiet"] [data-cat] { --c: var(--text-primary); }
