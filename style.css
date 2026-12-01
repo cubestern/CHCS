@@ -3941,7 +3941,23 @@ button.ob-skip:hover { color: var(--teal); }
 [data-design="elegant"] .plan-week-btn:hover { color: var(--text-primary); }
 [data-design="elegant"] .plan-week-chev { display: inline-flex; color: var(--meta); }
 
-[data-design="elegant"] .result-card { border: none; padding: 40px 30px 30px; }
+/* ----- Item pages: the swipe card's slab across the top of the result card.
+   The first meta line moved into the slab, so its copy below is hidden. */
+[data-design="elegant"] .result-card {
+  border: none;
+  border-radius: 24px;
+  padding: 0 30px 30px;
+  box-shadow: 0 1px 2px rgba(60, 40, 20, 0.06), 0 14px 34px rgba(60, 40, 20, 0.08);
+}
+[data-design="elegant"][data-theme="dark"] .result-card {
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.06), 0 14px 34px rgba(0, 0, 0, 0.4);
+}
+[data-design="elegant"] .result-card::before { display: none; }
+[data-design="elegant"] .result-card > .card-slab { margin: 0 -30px 26px; }
+[data-design="elegant"] .result-meta-slab { display: none; }
+
+/* The share image gets a flat glyph (colour set inline for html2canvas). */
+[data-design="elegant"] .share-card-emoji { line-height: 0; }
 
 [data-design="elegant"] .result-title { font-size: 2rem; font-weight: 400; }
 
@@ -4143,7 +4159,6 @@ button.ob-skip:hover { color: var(--teal); }
    are hidden; the ones that carried meaning hold a glyph tile instead. */
 [data-design="elegant"] .swipe-card-emoji,
 [data-design="elegant"] .result-emoji,
-[data-design="elegant"] .share-card-emoji,
 [data-design="elegant"] .fav-icon,
 [data-design="elegant"] .ob-emoji { display: none; }
 

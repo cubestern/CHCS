@@ -798,15 +798,16 @@ class CHCSApp {
 
   _renderFoodResult(m) {
     this._go('/meal/' + m.id, m.name);
+    const facts = [m.cuisine, `${m.prepTime} min`];
     const effortLabel = t(m.effort === 'easy' ? 'Easy' : m.effort === 'medium' ? 'Medium' : 'Involved');
     this._screen.innerHTML = `
       <section class="view" style="animation:fadeInUp .3s ease">
         ${this._backBtn('app.renderHome()')}
         <div class="result-card result-food">
+          ${CHCSApp.slab('food', facts)}
           <p class="result-label">${t("Tonight we're making")}</p>
           <h2 class="result-title">${m.name}</h2>
-          <div class="result-emoji">${DIETARY_EMOJI[m.dietary] === '🐟' ? '🐟' : DIETARY_EMOJI[m.dietary] === '🌱' ? '🥗' : '🍽️'}</div>
-          <div class="result-meta">${m.cuisine} · ${m.prepTime} min</div>
+          <div class="result-meta result-meta-slab">${facts.join(' · ')}</div>
           <div class="result-meta">${effortLabel} · ${t(m.dietary)}</div>
           <div class="result-divider"></div>
           <div class="result-ingredients">
@@ -988,14 +989,15 @@ class CHCSApp {
 
   _renderMovieResult(m) {
     this._go('/movie/' + m.id, m.title);
+    const facts = [m.year, m.genre, `${m.runtime} min`];
     this._screen.innerHTML = `
       <section class="view" style="animation:fadeInUp .3s ease">
         ${this._backBtn('app.renderHome()')}
         <div class="result-card result-movie">
+          ${CHCSApp.slab('movies', facts)}
           <p class="result-label">${t("Tonight we're watching")}</p>
           <h2 class="result-title">${m.title}</h2>
-          <div class="result-emoji">🎬</div>
-          <div class="result-meta">${m.year} · ${m.genre} · ${m.runtime} min</div>
+          <div class="result-meta result-meta-slab">${facts.join(' · ')}</div>
           <div class="result-divider"></div>
           <div class="result-details">
             <p>📺 ${t('Available on:')} ${m.streaming.join(', ')}</p>
@@ -1276,7 +1278,7 @@ class CHCSApp {
 
   _renderTravelResult(tr) {
     this._go('/trip/' + tr.id, tr.name);
-    const typeEmoji = { 'city trip': '🏙️', 'nature': '🌲', 'beach & coast': '🏖️', 'road trip': '🚗', 'day trip': '🚶' };
+    const facts = [tr.country, t(tr.continent)];
     const budgetLabel = { budget: t('Budget (€)'), moderate: t('Moderate (€€)'), expensive: t('Splurge (€€€)') };
     const moodLabel = { culture: `🏛️ ${t('Culture')}`, adventure: `🧗 ${t('Adventure')}`, unwind: `🌊 ${t('Unwind')}`, romance: `💑 ${t('Romance')}`, cozy: `🧣 ${t('Cozy')}` };
     const mapQuery = encodeURIComponent(`${tr.name}, ${tr.country}`);
@@ -1287,10 +1289,10 @@ class CHCSApp {
       <section class="view" style="animation:fadeInUp .3s ease">
         ${this._backBtn('app.renderHome()')}
         <div class="result-card result-travel">
+          ${CHCSApp.slab('travel', facts)}
           <p class="result-label">${t('Next stop')}</p>
           <h2 class="result-title">${tr.name}</h2>
-          <div class="result-emoji">${typeEmoji[tr.type] || '✈️'}</div>
-          <div class="result-meta">${tr.country} · ${t(tr.continent)}</div>
+          <div class="result-meta result-meta-slab">${facts.join(' · ')}</div>
           <div class="result-meta">${t(tr.type)} · ${tr.duration}</div>
           <div class="result-divider"></div>
           <div class="result-details">
@@ -1435,7 +1437,7 @@ class CHCSApp {
         <div class="share-card-inner">
           <p class="share-card-label">${t("Tonight we're making")}</p>
           <h2 class="share-card-title">${m.name}</h2>
-          <div class="share-card-emoji">${DIETARY_EMOJI[m.dietary] === '🐟' ? '🐟' : DIETARY_EMOJI[m.dietary] === '🌱' ? '🥗' : '🍽️'}</div>
+          <div class="share-card-emoji" style="color:#B8882A">${glyph('food', 40)}</div>
           <p class="share-card-meta">${m.cuisine} · ${m.prepTime} min</p>
           <p class="share-card-meta">${t(m.effort)} · ${t(m.dietary)}</p>
           <div class="share-card-divider"></div>
@@ -1450,7 +1452,7 @@ class CHCSApp {
         <div class="share-card-inner">
           <p class="share-card-label">${t("Tonight we're watching")}</p>
           <h2 class="share-card-title">${m.title}</h2>
-          <div class="share-card-emoji">🎬</div>
+          <div class="share-card-emoji" style="color:#1B6B6D">${glyph('movies', 40)}</div>
           <p class="share-card-meta">${m.year} · ${m.genre} · ${m.runtime} min</p>
           <p class="share-card-meta">${MOOD_EMOJI[m.mood]} ${t(MOOD_LABELS[m.mood])}</p>
           <p class="share-card-meta">📺 ${m.streaming.join(', ')}</p>
@@ -1697,6 +1699,7 @@ class CHCSApp {
 
   _renderBookResult(b) {
     this._go('/book/' + b.id, b.title);
+    const facts = [b.author, b.year];
     const moodEmoji = { gripping: '😰', funny: '😂', fantasy: '🧙', moving: '😢', 'non-fiction': '🔍' };
     const moodLabel = { gripping: 'Gripping', funny: 'Funny', fantasy: 'Fantasy', moving: 'Moving', 'non-fiction': 'Non-fiction' };
     const searchUrl = `https://www.goodreads.com/search?q=${encodeURIComponent(b.title + ' ' + b.author)}`;
@@ -1704,10 +1707,10 @@ class CHCSApp {
       <section class="view" style="animation:fadeInUp .3s ease">
         ${this._backBtn('app.renderHome()')}
         <div class="result-card result-book">
+          ${CHCSApp.slab('books', facts)}
           <p class="result-label">${t("You're reading this")}</p>
           <h2 class="result-title">${b.title}</h2>
-          <div class="result-emoji">📚</div>
-          <div class="result-meta">${b.author} · ${b.year}</div>
+          <div class="result-meta result-meta-slab">${facts.join(' · ')}</div>
           <div class="result-divider"></div>
           <div class="result-details">
             <p>${moodEmoji[b.mood]} ${t(moodLabel[b.mood] || b.mood)}</p>
@@ -2397,9 +2400,9 @@ class CHCSApp {
       <section class="view" style="animation:fadeInUp .3s ease">
         ${this._backBtn('app.showOther()')}
         <div class="result-card result-other">
+          ${CHCSApp.slab('other', [])}
           <p class="result-label">${t('The decision is made')}</p>
           <h2 class="result-title">${this._esc(choice)}</h2>
-          <div class="result-emoji">🎲</div>
           <p class="result-meta">${t('No takebacks. That’s the whole point.')}</p>
           <div class="result-divider"></div>
           <div class="result-branding">CHCS</div>
