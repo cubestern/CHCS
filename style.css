@@ -552,6 +552,29 @@ button {
   color: var(--teal);
 }
 
+/* ========== DECK BAR ========== */
+/* Top of a swipe screen: the back button, then "Category · Mood" centred
+   between two equal side columns. A long title truncates. */
+.deck-bar {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, max-content) 1fr;
+  align-items: center;
+  column-gap: 12px;
+  margin-bottom: 24px;
+}
+.deck-bar .back-btn { justify-self: start; margin-bottom: 0; }
+.deck-title {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.deck-mood { font-weight: 500; color: var(--text-tertiary); }
+
 /* ========== CATEGORY HEADER ========== */
 .category-header {
   display: flex;
@@ -3624,11 +3647,13 @@ button.ob-skip:hover { color: var(--teal); }
   --hair: rgba(26, 24, 20, 0.12);
   --chev: #C9C0B4;
   --meta: var(--text-tertiary);
+  --track: #EBE3D8;
 }
 [data-design="elegant"][data-theme="dark"] {
   --hair: rgba(240, 235, 228, 0.09);
   --chev: #4A453F;
   --meta: #6E675E;
+  --track: #252220;
 }
 
 /* The groups */
@@ -3765,11 +3790,156 @@ button.ob-skip:hover { color: var(--teal); }
 
 [data-design="elegant"] .mood-header h2 { font-size: 1.85rem; font-weight: 400; }
 
-[data-design="elegant"] .swipe-card { border: none; padding: 40px 28px 34px; }
+/* ----- Swipe decks: deck bar, slab card, solid decisions, plan link -----
+   The card is a wrapping flex row so the chips (effort, badge, streaming
+   tags) can sit together after the description without new markup; every
+   other child takes a full line. */
+[data-design="elegant"] .deck-bar { margin-bottom: 18px; }
+[data-design="elegant"] .deck-bar .back-btn { margin-bottom: 0; }
+[data-design="elegant"] .deck-mood { color: var(--meta); }
 
-[data-design="elegant"] .swipe-card::before { opacity: 0.55; }
+[data-design="elegant"] .swipe-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  column-gap: 6px;
+  padding: 0 18px 18px;
+  text-align: left;
+  border: none;
+  border-radius: 24px;
+  box-shadow: 0 1px 2px rgba(60, 40, 20, 0.06), 0 14px 34px rgba(60, 40, 20, 0.08);
+}
+[data-design="elegant"][data-theme="dark"] .swipe-card {
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.06), 0 14px 34px rgba(0, 0, 0, 0.4);
+}
+[data-design="elegant"] .swipe-card::before { display: none; }
+[data-design="elegant"] .swipe-card > * { flex: 0 0 100%; min-width: 0; }
+[data-design="elegant"] .swipe-card > .card-slab { flex-basis: calc(100% + 36px); }
 
-[data-design="elegant"] .swipe-card-title { font-size: 1.7rem; font-weight: 500; }
+/* The slab: a light tint of the category colour, lit from above. Food is the
+   mockup's exact pair; the others are mixed from --c to sit at the same
+   weight. Dark mixes into the card colour instead of white. */
+[data-design="elegant"] .card-slab {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 96px;
+  margin: 0 -18px 18px;
+  padding: 14px 16px;
+  background: var(--bg-secondary);
+  background: radial-gradient(100% 90% at 50% -20%, rgba(255, 255, 255, 0.5), transparent 60%),
+              linear-gradient(180deg, color-mix(in srgb, var(--c) 22%, #FFFFFF) 0%,
+                                      color-mix(in srgb, var(--c) 42%, #FFFFFF) 100%);
+}
+[data-design="elegant"] .card-slab[data-cat="food"] {
+  background: radial-gradient(100% 90% at 50% -20%, rgba(255, 255, 255, 0.5), transparent 60%),
+              linear-gradient(180deg, #F2DFB5 0%, #E4C27F 100%);
+}
+[data-design="elegant"][data-theme="dark"] .card-slab,
+[data-design="elegant"][data-theme="dark"] .card-slab[data-cat="food"] {
+  background: radial-gradient(100% 90% at 50% -20%, rgba(255, 255, 255, 0.06), transparent 60%),
+              linear-gradient(180deg, color-mix(in srgb, var(--c) 30%, var(--bg-card)) 0%,
+                                      color-mix(in srgb, var(--c) 16%, var(--bg-card)) 100%);
+}
+[data-design="elegant"] .slab-facts {
+  min-width: 0;
+  text-align: right;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: rgba(42, 36, 32, 0.62);
+  overflow-wrap: anywhere;
+}
+[data-design="elegant"][data-theme="dark"] .slab-facts { color: rgba(240, 235, 228, 0.66); }
+
+[data-design="elegant"] .swipe-card-title {
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.5px;
+  margin-bottom: 10px;
+}
+[data-design="elegant"] .swipe-card-meta { display: none; }
+[data-design="elegant"] .swipe-card-desc {
+  font-family: var(--font-body);
+  font-style: normal;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  padding: 0;
+  margin-bottom: 8px;
+}
+[data-design="elegant"] .swipe-card-desc::before { display: none; }
+
+/* Chips on the track colour */
+[data-design="elegant"] .swipe-card-streaming { display: contents; }
+[data-design="elegant"] .swipe-card-effort,
+[data-design="elegant"] .swipe-card-badge,
+[data-design="elegant"] .swipe-card .streaming-badge {
+  flex: 0 0 auto;
+  order: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 6px 0 0;
+  padding: 5px 10px;
+  border: none;
+  border-radius: 50px;
+  background: var(--track);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+[data-design="elegant"] .swipe-card .streaming-badge { order: 2; }
+[data-design="elegant"] .effort-dots { letter-spacing: 1px; }
+
+/* Decisions stay solid: no glass on either. */
+[data-design="elegant"] .card-actions { gap: 8px; }
+[data-design="elegant"] .action-btn {
+  border: none;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 14px 12px;
+}
+[data-design="elegant"] .action-reject {
+  background: var(--track);
+  color: var(--text-primary);
+}
+[data-design="elegant"] .action-reject:hover {
+  color: var(--text-primary);
+  background: var(--track);
+  background: color-mix(in srgb, var(--track) 88%, var(--text-primary));
+}
+[data-design="elegant"] .action-accept {
+  background: var(--teal);
+  color: #FFFFFF;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+[data-design="elegant"] .action-accept:hover {
+  background: var(--teal-hover);
+  transform: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+/* "Plan this mood for the week" is a quiet text link with a chevron. */
+[data-design="elegant"] .plan-week-btn,
+[data-design="elegant"] .plan-week-btn:hover {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
+  padding: 6px 0;
+  border: none;
+  background: none;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+[data-design="elegant"] .plan-week-btn:hover { color: var(--text-primary); }
+[data-design="elegant"] .plan-week-chev { display: inline-flex; color: var(--meta); }
 
 [data-design="elegant"] .result-card { border: none; padding: 40px 30px 30px; }
 
@@ -3914,6 +4084,9 @@ button.ob-skip:hover { color: var(--teal); }
   border-radius: 99px;
   background: none;
   color: var(--text-secondary);
+  /* Colour only: a tweened width (switching in from quiet's 44px circles)
+     would have the lens measure a tab halfway through growing. */
+  transition: color 0.2s ease;
 }
 [data-design="elegant"] .nav-item:hover { border: 0; background: none; color: var(--text-primary); }
 [data-design="elegant"] .nav-item.active { border: 0; background: none; color: var(--teal); }
@@ -4410,6 +4583,9 @@ button.ob-skip:hover { color: var(--teal); }
   color: var(--text-primary);
   background: var(--teal-soft);
 }
+
+[data-design="quiet"] .card-slab,
+[data-design="quiet"] .plan-week-chev { display: none; }
 
 [data-design="quiet"] .plan-week-btn {
   border-style: solid;

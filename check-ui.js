@@ -110,6 +110,19 @@ check('moods: keys and glyphs', () => {
   }
 });
 
+// ── Swipe cards ───────────────────────────────────────────
+check('deck title', () => {
+  assert.strictEqual(get(`CHCSApp.deckTitle('food', 'lazy')`), 'Food <span class="deck-mood">· Lazy</span>');
+  assert.strictEqual(get(`CHCSApp.deckTitle('food', 'surprise')`), 'Food');
+  assert.strictEqual(get(`CHCSApp.deckTitle('movies', null)`), 'Movies');
+  assert.ok(get(`CHCSApp.deckTitle('movies', 'short')`).includes('· Under 2 hours'));
+});
+check('slab', () => {
+  const s = get(`CHCSApp.slab('food', ['Mediterranean', '15 min'])`);
+  assert.ok(s.startsWith('<div class="card-slab" data-cat="food"><span class="tile" data-cat="food">'));
+  assert.ok(s.endsWith('<span class="slab-facts">Mediterranean<br>15 min</span></div>'));
+});
+
 // ── Report ────────────────────────────────────────────────
 if (failures.length) {
   console.log(`${failures.length} UI check(s) failed:\n`);

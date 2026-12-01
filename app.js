@@ -194,6 +194,18 @@ class CHCSApp {
     return `<span class="tile${size === 'lg' ? ' tile-lg' : ''}" data-cat="${cat}">${glyph(glyphName)}</span>`;
   }
 
+  // The tinted band across the top of a swipe or result card: the category
+  // tile on the left, the card's facts stacked on the right.
+  static slab(cat, facts) {
+    return `<div class="card-slab" data-cat="${cat}">${CHCSApp.tile(cat, cat)}<span class="slab-facts">${facts.join('<br>')}</span></div>`;
+  }
+
+  // "Food · Lazy" over a swipe deck; just "Food" for Surprise me or no mood.
+  static deckTitle(cat, moodKey) {
+    const opt = (MOOD_OPTIONS[cat] || []).find(o => o.key === moodKey);
+    return t(CATEGORIES[cat].name) + (opt ? ` <span class="deck-mood">· ${t(opt.label)}</span>` : '');
+  }
+
   // 'classic' was retired; anyone still on it lands back on the default.
   static resolveDesign(stored) {
     return DESIGNS.includes(stored) ? stored : 'elegant';
@@ -719,7 +731,7 @@ class CHCSApp {
     const effortDots = m.effort === 'easy' ? '○' : m.effort === 'medium' ? '○○' : '○○○';
     this._screen.innerHTML = `
       <section class="view" style="animation:fadeInUp .3s ease">
-        ${this._backBtn('app.showFood()')}
+        ${this._deckBar('app.showFood()', 'food', this.selectedFoodMood)}
         ${isWeek ? `
           <div class="week-progress">
             <div class="week-progress-label">${t(WEEKDAYS[this.weekDay])} <span class="week-progress-count">${this.weekDay+1}/5</span></div>
@@ -742,18 +754,19 @@ class CHCSApp {
             ${isWeek ? t("Let's eat this") : t('This one!')}
           </button>
         </div>
-        ${!isWeek ? `<button class="plan-week-btn" onclick="app.startWeek()">📅 ${t('Plan this mood for the week: 5 dinners')}</button>` : ''}
+        ${!isWeek ? `<button class="plan-week-btn" onclick="app.startWeek()">${t('Plan this mood for the week: 5 dinners')}<span class="plan-week-chev">${glyph('chevron-right', 13)}</span></button>` : ''}
         ${this._swipesLeftHint()}
       </section>`;
     this._initSwipe(document.getElementById('swipeCard'), () => this.acceptMeal(), () => this.rejectMeal());
   }
 
   _swipeMealInner(m) {
+    const facts = [m.cuisine, `${m.prepTime} min`];
     const effortDots = m.effort === 'easy' ? '○' : m.effort === 'medium' ? '○○' : '○○○';
     return `
-      <div class="swipe-card-emoji">${DIETARY_EMOJI[m.dietary] === '🐟' ? '🐟' : DIETARY_EMOJI[m.dietary] === '🌱' ? '🥗' : '🍽️'}</div>
+      ${CHCSApp.slab('food', facts)}
       <h3 class="swipe-card-title">${m.name}</h3>
-      <div class="swipe-card-meta">${m.cuisine} · ${m.prepTime} min</div>
+      <div class="swipe-card-meta">${facts.join(' · ')}</div>
       <div class="swipe-card-effort"><span class="effort-dots">${effortDots}</span> ${t(m.effort)}</div>
       <p class="swipe-card-desc">"${m.description}"</p>
       <div class="swipe-card-badge">${DIETARY_EMOJI[m.dietary]} ${t(m.dietary)}</div>`;
@@ -916,7 +929,7 @@ class CHCSApp {
     const next = this.pickMovie();
     this._screen.innerHTML = `
       <section class="view" style="animation:fadeInUp .3s ease">
-        ${this._backBtn('app.showMovies()')}
+        ${this._deckBar('app.showMovies()', 'movies', this.selectedMovieMood)}
         <div class="swipe-stack">
           ${next ? `<div class="swipe-card swipe-card-behind">${this._swipeMovieInner(next)}</div>` : ''}
           <div class="swipe-card swipe-card-front" id="swipeCard">
@@ -940,10 +953,11 @@ class CHCSApp {
   }
 
   _swipeMovieInner(m) {
+    const facts = [m.year, m.genre, `${m.runtime} min`];
     return `
-      <div class="swipe-card-emoji">🎬</div>
+      ${CHCSApp.slab('movies', facts)}
       <h3 class="swipe-card-title">${m.title}</h3>
-      <div class="swipe-card-meta">${m.year} · ${m.genre} · ${m.runtime} min</div>
+      <div class="swipe-card-meta">${facts.join(' · ')}</div>
       <p class="swipe-card-desc">"${m.pitch}"</p>
       <div class="swipe-card-badge">${MOOD_EMOJI[m.mood]} ${t(MOOD_LABELS[m.mood])}</div>
       <div class="swipe-card-streaming">${m.streaming.map(s=>`<span class="streaming-badge">${this._sIcon(s)} ${s}</span>`).join('')}</div>`;
@@ -1061,7 +1075,7 @@ class CHCSApp {
     const next = this._pickPlaylist(moodKey);
     this._screen.innerHTML = `
       <section class="view" style="animation:fadeInUp .3s ease">
-        ${this._backBtn('app.showMusic()')}
+        ${this._deckBar('app.showMusic()', 'music', this.selectedPlaylistMood)}
         <div class="swipe-stack">
           ${next && next.id !== p.id ? `<div class="swipe-card swipe-card-behind">${this._swipePlaylistInner(next)}</div>` : ''}
           <div class="swipe-card swipe-card-front" id="swipeCard">
@@ -1085,11 +1099,11 @@ class CHCSApp {
   }
 
   _swipePlaylistInner(p) {
-    const moodEmoji = { chill: '😌', energy: '⚡', focus: '🎯', melancholy: '🌧️' };
+    const facts = [`${t('by')} ${p.curator}`, `${p.trackCount} ${t('tracks')}`];
     return `
-      <div class="swipe-card-emoji">${moodEmoji[p.mood] || '🎵'}</div>
+      ${CHCSApp.slab('music', facts)}
       <h3 class="swipe-card-title">${p.name}</h3>
-      <div class="swipe-card-meta">${t('by')} ${p.curator} · ${p.trackCount} ${t('tracks')}</div>
+      <div class="swipe-card-meta">${facts.join(' · ')}</div>
       <p class="swipe-card-desc">"${p.vibe}"</p>
       <div class="swipe-card-streaming">${p.tags.slice(0, 3).map(t => `<span class="streaming-badge">${t}</span>`).join('')}</div>`;
   }
@@ -1210,7 +1224,7 @@ class CHCSApp {
     const next = this._pickTravel();
     this._screen.innerHTML = `
       <section class="view" style="animation:fadeInUp .3s ease">
-        ${this._backBtn('app.showTravel()')}
+        ${this._deckBar('app.showTravel()', 'travel', this.selectedTravelMood)}
         <div class="swipe-stack">
           ${next && next.id !== tr.id ? `<div class="swipe-card swipe-card-behind">${this._swipeTravelInner(next)}</div>` : ''}
           <div class="swipe-card swipe-card-front" id="swipeCard">
@@ -1234,13 +1248,14 @@ class CHCSApp {
   }
 
   _swipeTravelInner(tr) {
-    const typeEmoji = { 'city trip': '🏙️', 'nature': '🌲', 'beach & coast': '🏖️', 'road trip': '🚗', 'day trip': '🚶' };
     const budgetLabel = { budget: '€', moderate: '€€', expensive: '€€€' };
+    const where = [tr.country, tr.duration];
+    const kind = [t(tr.type), budgetLabel[tr.budget] || tr.budget];
     return `
-      <div class="swipe-card-emoji">${typeEmoji[tr.type] || '✈️'}</div>
+      ${CHCSApp.slab('travel', [...where, ...kind])}
       <h3 class="swipe-card-title">${tr.name}</h3>
-      <div class="swipe-card-meta">${tr.country} · ${tr.duration}</div>
-      <div class="swipe-card-meta">${t(tr.type)} · ${budgetLabel[tr.budget] || tr.budget}</div>
+      <div class="swipe-card-meta">${where.join(' · ')}</div>
+      <div class="swipe-card-meta">${kind.join(' · ')}</div>
       <p class="swipe-card-desc">"${tr.pitch}"</p>
       <div class="swipe-card-badge">🗺️ ${t(tr.continent)}</div>`;
   }
@@ -1494,6 +1509,11 @@ class CHCSApp {
     return `<button class="back-btn" onclick="${action}" aria-label="${t('Back')}">${glyph('chevron-left', 16)}<span class="back-btn-label">${t('Back')}</span></button>`;
   }
 
+  // Top of a swipe screen: the back button and the deck's title, centred.
+  _deckBar(backAction, cat, moodKey) {
+    return `<div class="deck-bar">${this._backBtn(backAction)}<span class="deck-title">${CHCSApp.deckTitle(cat, moodKey)}</span></div>`;
+  }
+
 
 
   // ── Nav ────────────────────────────────────────────────
@@ -1630,7 +1650,7 @@ class CHCSApp {
     const moodEmoji = { gripping: '😰', funny: '😂', fantasy: '🧙', moving: '😢', 'non-fiction': '🔍' };
     this._screen.innerHTML = `
       <section class="view" style="animation:fadeInUp .3s ease">
-        ${this._backBtn('app.showBooks()')}
+        ${this._deckBar('app.showBooks()', 'books', this.selectedBookMood)}
         <div class="swipe-stack">
           ${next && next.id !== b.id ? `<div class="swipe-card swipe-card-behind">${this._swipeBookInner(next)}</div>` : ''}
           <div class="swipe-card swipe-card-front" id="swipeCard">
@@ -1654,11 +1674,11 @@ class CHCSApp {
   }
 
   _swipeBookInner(b) {
-    const moodEmoji = { gripping: '😰', funny: '😂', fantasy: '🧙', moving: '😢', 'non-fiction': '🔍' };
+    const facts = [b.author, b.year, `${b.pages} p.`];
     return `
-      <div class="swipe-card-emoji">${moodEmoji[b.mood] || '📚'}</div>
+      ${CHCSApp.slab('books', facts)}
       <h3 class="swipe-card-title">${b.title}</h3>
-      <div class="swipe-card-meta">${b.author} · ${b.year} · ${b.pages} p.</div>
+      <div class="swipe-card-meta">${facts.join(' · ')}</div>
       <p class="swipe-card-desc">${b.pitch}</p>`;
   }
 
