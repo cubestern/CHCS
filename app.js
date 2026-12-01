@@ -606,7 +606,7 @@ class CHCSApp {
     this._screen.innerHTML = `
       <section class="view" style="animation:fadeInUp .3s ease">
         ${this._backBtn('app.renderHome()')}
-        <div class="mood-screen">
+        <div class="mood-screen" data-cat="food">
           <div class="mood-header">
             <span class="mood-header-icon">${CHCSApp.tile('food', 'food', 'lg')}</span>
             <h2>${t('How are you feeling?')}</h2>
@@ -888,7 +888,7 @@ class CHCSApp {
     this._screen.innerHTML = `
       <section class="view" style="animation:fadeInUp .3s ease">
         ${this._backBtn('app.renderHome()')}
-        <div class="mood-screen">
+        <div class="mood-screen" data-cat="movies">
           <div class="mood-header">
             <span class="mood-header-icon">${CHCSApp.tile('movies', 'movies', 'lg')}</span>
             <h2>${t("What's the vibe?")}</h2>
@@ -1033,7 +1033,7 @@ class CHCSApp {
     this._screen.innerHTML = `
       <section class="view" style="animation:fadeInUp .3s ease">
         ${this._backBtn('app.renderHome()')}
-        <div class="mood-screen">
+        <div class="mood-screen" data-cat="music">
           <div class="mood-header">
             <span class="mood-header-icon">${CHCSApp.tile('music', 'music', 'lg')}</span>
             <h2>${t("What's the mood?")}</h2>
@@ -1173,7 +1173,7 @@ class CHCSApp {
     this._screen.innerHTML = `
       <section class="view" style="animation:fadeInUp .3s ease">
         ${this._backBtn('app.renderHome()')}
-        <div class="mood-screen">
+        <div class="mood-screen" data-cat="travel">
           <div class="mood-header">
             <span class="mood-header-icon">${CHCSApp.tile('travel', 'travel', 'lg')}</span>
             <h2>${t('Where do you want to go?')}</h2>
@@ -1601,7 +1601,7 @@ class CHCSApp {
     this._screen.innerHTML = `
       <section class="view" style="animation:fadeInUp .3s ease">
         ${this._backBtn('app.renderHome()')}
-        <div class="mood-screen">
+        <div class="mood-screen" data-cat="books">
           <div class="mood-header">
             <span class="mood-header-icon">${CHCSApp.tile('books', 'books', 'lg')}</span>
             <h2>${t('What should I read?')}</h2>

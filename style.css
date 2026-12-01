@@ -3613,12 +3613,13 @@ button.ob-skip:hover { color: var(--teal); }
 
 [data-design="elegant"] .section-title { letter-spacing: 3px; margin-bottom: 20px; }
 
-/* ----- Browse: one inset grouped list -----
-   Each row is a porcelain tile (material from the TILES section), the name
-   over the question, and a chevron. A grid pseudo-element is a grid item, so
-   the chevron is the row's ::after (the chevron-right glyph as a mask); the
-   hairline is its ::before and starts after the tile. --meta is the mockups'
-   grey for meta lines, a step lighter than --text-tertiary in dark. */
+/* ----- Grouped lists: Browse, the Duo banner and the mood screens -----
+   One inset card per group. Each row is a porcelain tile (material from the
+   TILES section), a title over a meta line, and a chevron. A grid
+   pseudo-element is a grid item, so the chevron is the row's ::after (the
+   chevron-right glyph as a mask); the hairline is its ::before and starts
+   after the tile. --meta is the mockups' grey for meta lines, a step lighter
+   than --text-tertiary in dark. */
 [data-design="elegant"] {
   --hair: rgba(26, 24, 20, 0.12);
   --chev: #C9C0B4;
@@ -3629,22 +3630,33 @@ button.ob-skip:hover { color: var(--teal); }
   --chev: #4A453F;
   --meta: #6E675E;
 }
+
+/* The groups */
 [data-design="elegant"] .category-grid,
-[data-design="elegant"] .duo-banner {
+[data-design="elegant"] .duo-banner,
+[data-design="elegant"] .mood-grid,
+[data-design="elegant"] .mood-surprise {
   background: var(--bg-card);
   border: none;
   border-radius: 20px;
   box-shadow: 0 1px 2px rgba(60, 40, 20, 0.06);
 }
 [data-design="elegant"][data-theme="dark"] .category-grid,
-[data-design="elegant"][data-theme="dark"] .duo-banner { box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.05); }
-[data-design="elegant"] .category-grid {
+[data-design="elegant"][data-theme="dark"] .duo-banner,
+[data-design="elegant"][data-theme="dark"] .mood-grid,
+[data-design="elegant"][data-theme="dark"] .mood-surprise { box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.05); }
+[data-design="elegant"] .category-grid,
+[data-design="elegant"] .mood-grid {
   grid-template-columns: 1fr;
   gap: 0;
   overflow: hidden;
 }
+[data-design="elegant"] .mood-grid { margin-bottom: 12px; }
 
-[data-design="elegant"] .category-card {
+/* The rows. .mood-surprise is a group of one, so it keeps its card. */
+[data-design="elegant"] .category-card,
+[data-design="elegant"] .mood-pill,
+[data-design="elegant"] .mood-surprise {
   display: grid;
   grid-template-columns: auto 1fr auto;
   grid-template-areas:
@@ -3652,16 +3664,24 @@ button.ob-skip:hover { color: var(--teal); }
     "icon desc  chev";
   align-items: center;
   align-content: center;
-  column-gap: 13px;
+  gap: 0 13px;
+  width: 100%;
   text-align: left;
   padding: 11px 14px 11px 12px;
+  position: relative;
+  overflow: visible;
+}
+[data-design="elegant"] .mood-surprise { grid-template-areas: "icon title chev"; }
+[data-design="elegant"] .category-card,
+[data-design="elegant"] .mood-pill,
+[data-design="elegant"] .mood-pill.active {
   background: transparent;
   border: none;
   border-radius: 0;
   box-shadow: none;
-  overflow: visible;
 }
-[data-design="elegant"] .category-card + .category-card::before {
+[data-design="elegant"] .category-card + .category-card::before,
+[data-design="elegant"] .mood-pill + .mood-pill::before {
   content: '';
   position: absolute;
   top: 0;
@@ -3670,7 +3690,9 @@ button.ob-skip:hover { color: var(--teal); }
   height: 0.5px;
   background: var(--hair);
 }
-[data-design="elegant"] .category-card::after {
+[data-design="elegant"] .category-card::after,
+[data-design="elegant"] .mood-pill::after,
+[data-design="elegant"] .mood-surprise::after {
   content: '';
   grid-area: chev;
   width: 13px;
@@ -3681,48 +3703,65 @@ button.ob-skip:hover { color: var(--teal); }
 }
 [data-design="elegant"] .category-card.coming-soon::after { content: none; }
 [data-design="elegant"] .category-card:hover,
-[data-design="elegant"] .duo-banner:hover {
+[data-design="elegant"] .duo-banner:hover,
+[data-design="elegant"] .mood-pill:hover,
+[data-design="elegant"] .mood-surprise:hover {
   transform: none;
   background: var(--bg-card-hover);
 }
-[data-design="elegant"] .category-grid .category-card:hover { box-shadow: none; }
-[data-design="elegant"] .category-card:active { scale: 1; }
+[data-design="elegant"] .category-grid .category-card:hover,
+[data-design="elegant"] .mood-grid .mood-pill:hover { box-shadow: none; }
+[data-design="elegant"] .mood-surprise:hover { border: none; }
+[data-design="elegant"] .category-card:active,
+[data-design="elegant"] .mood-pill:active,
+[data-design="elegant"] .mood-surprise:active { scale: 1; transform: none; }
 
+/* Leading tile */
 [data-design="elegant"] .category-card .category-icon,
-[data-design="elegant"] .duo-banner-icon {
+[data-design="elegant"] .duo-banner-icon,
+[data-design="elegant"] .mood-pill-emoji {
   grid-area: icon;
   margin: 0;
   border: none;
 }
+[data-design="elegant"] .mood-pill-emoji { display: flex; }
+[data-design="elegant"] .mood-pill:hover .mood-pill-emoji,
+[data-design="elegant"] .mood-pill.active .mood-pill-emoji { transform: none; }
 [data-design="elegant"] .category-card .category-icon svg,
 [data-design="elegant"] .duo-banner-icon svg { width: 23px; height: 23px; }
 
+/* Title over meta line. The last-picked mood takes its category colour. */
 [data-design="elegant"] .category-card h4,
-[data-design="elegant"] .duo-banner-text h4 {
+[data-design="elegant"] .duo-banner-text h4,
+[data-design="elegant"] .mood-pill-label,
+[data-design="elegant"] .mood-surprise .mood-pill-label {
   grid-area: title;
   font-family: var(--font-body);
   font-style: normal;
   font-size: 14.5px;
   font-weight: 600;
   letter-spacing: -0.1px;
+  color: var(--text-primary);
   margin: 0 0 1px;
 }
+[data-design="elegant"] .mood-pill.active .mood-pill-label { color: var(--c); font-weight: 600; }
 [data-design="elegant"] .category-card p,
-[data-design="elegant"] .category-card .coming-soon-badge { grid-area: desc; }
+[data-design="elegant"] .category-card .coming-soon-badge,
+[data-design="elegant"] .mood-pill-desc { grid-area: desc; }
 [data-design="elegant"] .category-card p,
-[data-design="elegant"] .duo-banner-text p {
+[data-design="elegant"] .duo-banner-text p,
+[data-design="elegant"] .mood-pill-desc {
   font-size: 12px;
   line-height: 1.4;
   color: var(--meta);
 }
 
-[data-design="elegant"] .mood-pill {
-  box-shadow: none;
-  border-color: var(--border-subtle);
-  padding: 22px 14px;
+/* Mood header: the large tile centred above the title. */
+[data-design="elegant"] .mood-header-icon {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 16px;
 }
-
-[data-design="elegant"] .mood-pill:hover { box-shadow: var(--shadow); transform: none; }
 
 [data-design="elegant"] .mood-header h2 { font-size: 1.85rem; font-weight: 400; }
 
