@@ -73,6 +73,18 @@ check('glyphs: full set present and non-empty', () => {
   assert.deepStrictEqual(missing, []);
 });
 
+// ── Icons in the templates ────────────────────────────────
+const appSrc = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
+const htmlSrc = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+check('icons: no inline <svg> left in app.js or index.html', () => {
+  assert.strictEqual((appSrc.match(/<svg/g) || []).length, 0);
+  assert.strictEqual((htmlSrc.match(/<svg/g) || []).length, 0);
+});
+check('icons: every referenced glyph exists', () => {
+  const names = [...appSrc.matchAll(/glyph\('([^']+)'/g), ...htmlSrc.matchAll(/data-glyph="([^"]+)"/g)].map(m => m[1]);
+  assert.deepStrictEqual(names.filter(n => !get(`!!GLYPHS[${JSON.stringify(n)}]`)), []);
+});
+
 // ── Report ────────────────────────────────────────────────
 if (failures.length) {
   console.log(`${failures.length} UI check(s) failed:\n`);

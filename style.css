@@ -1398,7 +1398,7 @@ button {
   opacity: 0;
   transform: scale(0.5);
   transition: all 0.2s ease;
-  stroke: #fff;
+  color: #fff;
 }
 
 .checklist-item.checked .checklist-box {
@@ -1978,7 +1978,8 @@ button {
   flex: 0 0 auto;
 }
 
-.nav-item span { display: none; }
+.nav-item .nav-label { display: none; }
+.nav-item > span[data-glyph] { line-height: 0; }
 
 .nav-item:hover {
   border-color: var(--teal);
@@ -1993,7 +1994,7 @@ button {
 }
 
 .nav-item svg {
-  transition: stroke 0.25s ease;
+  transition: color 0.25s ease;
 }
 
 /* Search screen */
