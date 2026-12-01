@@ -1,0 +1,17 @@
+# Repo-only files that Vercel should not publish. Everything here is for
+# people and tools working on the app; none of it is loaded by index.html,
+# sw.js or api/. Because vercel.json rewrites unknown paths to index.html,
+# an ignored path such as /docs/... serves the app shell instead of the file.
+
+# Design specs, implementation plans and review pages
+/docs
+
+# Routine prompts for scheduled content batches
+/routines
+
+# Instructions for Claude Code
+/CLAUDE.md
+
+# Local checks, run with node before committing
+/check-data.js
+/check-ui.js

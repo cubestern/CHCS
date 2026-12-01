@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-CHCS ("Can't Handle Choosing Stuff") is a zero-dependency static web app, no build step, no package manager, no framework. Open `index.html` directly in a browser or serve with any static file server. Deployed via Vercel (config in [vercel.json](vercel.json), just `{"version": 2}`, no rewrites).
+CHCS ("Can't Handle Choosing Stuff") is a zero-dependency static web app, no build step, no package manager, no framework. Open `index.html` directly in a browser or serve with any static file server. Deployed via Vercel (config in [vercel.json](vercel.json): one rewrite that sends every path that is not a real file to `index.html`, see Routing). [.vercelignore](.vercelignore) keeps repo-only files off the live site: `docs/`, `routines/`, this file and the `check-*.js` scripts. Add new repo-only files there too.
 
 The one exception to "static" is [api/verify-plus.js](api/verify-plus.js), a single Vercel serverless function that confirms a Stripe payment (see CHCS Plus below). It uses plain `fetch` rather than the `stripe` npm package so the repo stays dependency-free. A plain static file server (`python -m http.server`) will 404 on `/api/*`; that path degrades gracefully in the UI and only matters on Vercel.
 
