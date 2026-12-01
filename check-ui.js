@@ -94,6 +94,22 @@ check('FAV_CATEGORY maps favourite types to categories', () => {
   assert.deepStrictEqual(get('FAV_CATEGORY'), { food: 'food', movie: 'movies', book: 'books', travel: 'travel' });
 });
 
+// ── Moods ─────────────────────────────────────────────────
+const EXPECTED_MOODS = {
+  food: ['lazy', 'normal', 'adventurous', 'light', 'meaty'],
+  movies: ['chill', 'intense', 'think', 'laugh', 'short'],
+  music: ['chill', 'energy', 'focus', 'melancholy'],
+  books: ['gripping', 'funny', 'fantasy', 'moving', 'non-fiction'],
+  travel: ['culture', 'adventure', 'unwind', 'romance', 'cozy'],
+};
+check('moods: keys and glyphs', () => {
+  for (const [cat, keys] of Object.entries(EXPECTED_MOODS)) {
+    const opts = get(`MOOD_OPTIONS[${JSON.stringify(cat)}]`);
+    assert.deepStrictEqual(opts.map(o => o.key), keys);
+    for (const o of opts) { assert.strictEqual(o.glyph, `${cat}-${o.key}`); assert.ok(get(`!!GLYPHS[${JSON.stringify(o.glyph)}]`)); }
+  }
+});
+
 // ── Report ────────────────────────────────────────────────
 if (failures.length) {
   console.log(`${failures.length} UI check(s) failed:\n`);

@@ -3586,6 +3586,15 @@ button.ob-skip:hover { color: var(--teal); }
 }
 
 
+/* Elegant shows no emoji either: app.js strips them at paint time, in every
+   design. Wrappers that only ever held an emoji would be empty boxes, so they
+   are hidden; the ones that carried meaning hold a glyph tile instead. */
+[data-design="elegant"] .swipe-card-emoji,
+[data-design="elegant"] .result-emoji,
+[data-design="elegant"] .share-card-emoji,
+[data-design="elegant"] .fav-icon,
+[data-design="elegant"] .ob-emoji { display: none; }
+
 /* ---------- QUIET ----------
    Monochrome iOS, after the turn 3 concepts. Nothing on this layer carries
    hue: the palette is pure greyscale in both themes and ink (black in light,

@@ -46,9 +46,47 @@ const DESIGNS = ['elegant', 'quiet'];
 // Favourites are stored as `${type}:${id}` with singular types; this maps each
 // type to the category whose colour and glyph it borrows.
 const FAV_CATEGORY = { food: 'food', movie: 'movies', book: 'books', travel: 'travel' };
+// Mood choices per category, in screen order. Each glyph is `${category}-${key}`
+// in GLYPHS. (MOODS is taken: it is the set of movie moods in the data.)
+const MOOD_OPTIONS = {
+  food: [
+    { key: 'lazy',        glyph: 'food-lazy',        label: 'Lazy', desc: 'Quick & easy meals' },
+    { key: 'normal',      glyph: 'food-normal',      label: 'Normal', desc: 'Easy to medium effort' },
+    { key: 'adventurous', glyph: 'food-adventurous', label: 'Adventurous', desc: 'Bring on the challenge' },
+    { key: 'light',       glyph: 'food-light',       label: 'Light', desc: 'Veggie, fish & vegan' },
+    { key: 'meaty',       glyph: 'food-meaty',       label: 'Meaty', desc: 'Carnivore mode' },
+  ],
+  movies: [
+    { key: 'chill',   glyph: 'movies-chill',   label: 'Chill', desc: 'Light & easy vibes' },
+    { key: 'intense', glyph: 'movies-intense', label: 'Intense', desc: 'Edge of your seat' },
+    { key: 'think',   glyph: 'movies-think',   label: 'Make me think', desc: 'Thought-provoking' },
+    { key: 'laugh',   glyph: 'movies-laugh',   label: 'Make me laugh', desc: 'Comedy & fun' },
+    { key: 'short',   glyph: 'movies-short',   label: 'Under 2 hours', desc: 'Quick watch' },
+  ],
+  music: [
+    { key: 'chill',      glyph: 'music-chill',      label: 'Chill', desc: 'Relaxed & mellow' },
+    { key: 'energy',     glyph: 'music-energy',     label: 'Energy', desc: 'High-octane & pumping' },
+    { key: 'focus',      glyph: 'music-focus',      label: 'Focus', desc: 'Concentration mode' },
+    { key: 'melancholy', glyph: 'music-melancholy', label: 'Melancholy', desc: 'Feels & introspection' },
+  ],
+  books: [
+    { key: 'gripping',    glyph: 'books-gripping',    label: 'Gripping', desc: 'Thriller, crime & horror' },
+    { key: 'funny',       glyph: 'books-funny',       label: 'Funny', desc: 'Humour & satire' },
+    { key: 'fantasy',     glyph: 'books-fantasy',     label: 'Fantasy', desc: 'Fantasy & sci-fi' },
+    { key: 'moving',      glyph: 'books-moving',      label: 'Moving', desc: 'Literary & heartfelt' },
+    { key: 'non-fiction', glyph: 'books-non-fiction', label: 'Non-fiction', desc: 'Ideas & memoir' },
+  ],
+  travel: [
+    { key: 'culture',   glyph: 'travel-culture',   label: 'Culture', desc: 'History, cities & art' },
+    { key: 'adventure', glyph: 'travel-adventure', label: 'Adventure', desc: 'Hiking, wild & roads' },
+    { key: 'unwind',    glyph: 'travel-unwind',    label: 'Unwind', desc: 'Beach, nature & chill' },
+    { key: 'romance',   glyph: 'travel-romance',   label: 'Romance', desc: 'Dreamy & beautiful' },
+    { key: 'cozy',      glyph: 'travel-cozy',      label: 'Cozy', desc: 'Gezellig & close to home' },
+  ],
+};
 
 // Emoji, including skin-tone modifiers, ZWJ sequences, keycaps and flags.
-// The quiet design strips these; see CHCSApp.stripEmoji.
+// Every design strips these at paint time; see CHCSApp.stripEmoji.
 const EMOJI_PART = '\\p{Extended_Pictographic}(?:\\p{Emoji_Modifier}|\\uFE0F|\\u20E3)*';
 const EMOJI_RE = new RegExp(`\\p{RI}\\p{RI}|${EMOJI_PART}(?:\\u200D${EMOJI_PART})*`, 'gu');
 // Monochrome glyphs that read as typography rather than emoji, so they stay:
@@ -180,7 +218,7 @@ class CHCSApp {
   _paintInto(el, html) {
     if (!el) return el;
     el.innerHTML = html;
-    if (this.design === 'quiet') CHCSApp.stripEmoji(el);
+    CHCSApp.stripEmoji(el);
     return el;
   }
 
@@ -553,33 +591,27 @@ class CHCSApp {
 
   _renderFoodMoodScreen() {
     this._go('/food', t('Food'));
-    const moods = [
-      { key: 'lazy',        emoji: '😴', label: 'Lazy',        desc: 'Quick & easy meals' },
-      { key: 'normal',      emoji: '🙂', label: 'Normal',      desc: 'Easy to medium effort' },
-      { key: 'adventurous', emoji: '👨‍🍳', label: 'Adventurous', desc: 'Bring on the challenge' },
-      { key: 'light',       emoji: '🌱', label: 'Light',       desc: 'Veggie, fish & vegan' },
-      { key: 'meaty',       emoji: '🍖', label: 'Meaty',       desc: 'Carnivore mode' },
-    ];
+    const moods = MOOD_OPTIONS.food;
     const last = this.selectedFoodMood;
     this._screen.innerHTML = `
       <section class="view" style="animation:fadeInUp .3s ease">
         ${this._backBtn('app.renderHome()')}
         <div class="mood-screen">
           <div class="mood-header">
-            <span class="mood-header-icon">🍽️</span>
+            <span class="mood-header-icon">${CHCSApp.tile('food', 'food', 'lg')}</span>
             <h2>${t('How are you feeling?')}</h2>
             <p>${t("Pick a vibe and we'll find something to eat")}</p>
           </div>
           <div class="mood-grid stagger-in">
             ${moods.map(m => `
               <button class="mood-pill${last===m.key?' active':''}" onclick="app.selectFoodMood('${m.key}')">
-                <span class="mood-pill-emoji">${m.emoji}</span>
+                <span class="mood-pill-emoji">${CHCSApp.tile('food', m.glyph)}</span>
                 <span class="mood-pill-label">${t(m.label)}</span>
                 <span class="mood-pill-desc">${t(m.desc)}</span>
               </button>`).join('')}
           </div>
           <button class="mood-surprise" onclick="app.selectFoodMood('surprise')">
-            <span class="mood-pill-emoji">🎲</span>
+            <span class="mood-pill-emoji">${CHCSApp.tile('food', 'other')}</span>
             <span class="mood-pill-label">${t('Surprise me')}</span>
           </button>
         </div>
@@ -796,7 +828,7 @@ class CHCSApp {
     this._screen.innerHTML = `
       <section class="view" style="animation:fadeInUp .4s ease">
         ${this._backBtn('app.showFood()')}
-        <div class="accepted-state"><div class="accepted-icon">📅</div><h2>${t('Your week is set!')}</h2></div>
+        <div class="accepted-state"><div class="accepted-icon">${CHCSApp.tile('food', 'calendar', 'lg')}</div><h2>${t('Your week is set!')}</h2></div>
         <div class="week-plan-list">
           ${this.weekPlan.map(e => `
             <div class="week-plan-item">
@@ -841,33 +873,27 @@ class CHCSApp {
 
   _renderMovieMoodScreen() {
     this._go('/movies', t('Movies'));
-    const moods = [
-      { key: 'chill',   emoji: '😌', label: 'Chill',          desc: 'Light & easy vibes' },
-      { key: 'intense', emoji: '🔥', label: 'Intense',        desc: 'Edge of your seat' },
-      { key: 'think',   emoji: '🧠', label: 'Make me think',  desc: 'Thought-provoking' },
-      { key: 'laugh',   emoji: '😂', label: 'Make me laugh',  desc: 'Comedy & fun' },
-      { key: 'short',   emoji: '⏱️', label: 'Under 2 hours',  desc: 'Quick watch' },
-    ];
+    const moods = MOOD_OPTIONS.movies;
     const last = this.selectedMovieMood;
     this._screen.innerHTML = `
       <section class="view" style="animation:fadeInUp .3s ease">
         ${this._backBtn('app.renderHome()')}
         <div class="mood-screen">
           <div class="mood-header">
-            <span class="mood-header-icon">🎬</span>
+            <span class="mood-header-icon">${CHCSApp.tile('movies', 'movies', 'lg')}</span>
             <h2>${t("What's the vibe?")}</h2>
             <p>${t("Pick a mood and we'll find something to watch")}</p>
           </div>
           <div class="mood-grid stagger-in">
             ${moods.map(m => `
               <button class="mood-pill${last===m.key?' active':''}" onclick="app.selectMovieMood('${m.key}')">
-                <span class="mood-pill-emoji">${m.emoji}</span>
+                <span class="mood-pill-emoji">${CHCSApp.tile('movies', m.glyph)}</span>
                 <span class="mood-pill-label">${t(m.label)}</span>
                 <span class="mood-pill-desc">${t(m.desc)}</span>
               </button>`).join('')}
           </div>
           <button class="mood-surprise" onclick="app.selectMovieMood('surprise')">
-            <span class="mood-pill-emoji">🎲</span>
+            <span class="mood-pill-emoji">${CHCSApp.tile('movies', 'other')}</span>
             <span class="mood-pill-label">${t('Surprise me')}</span>
           </button>
         </div>
@@ -992,32 +1018,27 @@ class CHCSApp {
 
   _renderMusicMoodScreen() {
     this._go('/music', t('Music'));
-    const moods = [
-      { key: 'chill',      emoji: '😌', label: 'Chill',      desc: 'Relaxed & mellow' },
-      { key: 'energy',     emoji: '⚡', label: 'Energy',     desc: 'High-octane & pumping' },
-      { key: 'focus',      emoji: '🎯', label: 'Focus',      desc: 'Concentration mode' },
-      { key: 'melancholy', emoji: '🌧️', label: 'Melancholy', desc: 'Feels & introspection' },
-    ];
+    const moods = MOOD_OPTIONS.music;
     const last = this.selectedPlaylistMood;
     this._screen.innerHTML = `
       <section class="view" style="animation:fadeInUp .3s ease">
         ${this._backBtn('app.renderHome()')}
         <div class="mood-screen">
           <div class="mood-header">
-            <span class="mood-header-icon">🎵</span>
+            <span class="mood-header-icon">${CHCSApp.tile('music', 'music', 'lg')}</span>
             <h2>${t("What's the mood?")}</h2>
             <p>${t("Pick a vibe and we'll find a playlist")}</p>
           </div>
           <div class="mood-grid stagger-in">
             ${moods.map(m => `
               <button class="mood-pill${last===m.key?' active':''}" onclick="app.selectPlaylistMood('${m.key}')">
-                <span class="mood-pill-emoji">${m.emoji}</span>
+                <span class="mood-pill-emoji">${CHCSApp.tile('music', m.glyph)}</span>
                 <span class="mood-pill-label">${t(m.label)}</span>
                 <span class="mood-pill-desc">${t(m.desc)}</span>
               </button>`).join('')}
           </div>
           <button class="mood-surprise" onclick="app.selectPlaylistMood('surprise')">
-            <span class="mood-pill-emoji">🎲</span>
+            <span class="mood-pill-emoji">${CHCSApp.tile('music', 'other')}</span>
             <span class="mood-pill-label">${t('Surprise me')}</span>
           </button>
         </div>
@@ -1135,13 +1156,7 @@ class CHCSApp {
 
   _renderTravelMoodScreen() {
     this._go('/travel', t('Travel'));
-    const moods = [
-      { key: 'culture',   emoji: '🏛️', label: 'Culture',    desc: 'History, cities & art' },
-      { key: 'adventure', emoji: '🧗', label: 'Adventure',  desc: 'Hiking, wild & roads' },
-      { key: 'unwind',    emoji: '🌊', label: 'Unwind',     desc: 'Beach, nature & chill' },
-      { key: 'romance',   emoji: '💑', label: 'Romance',    desc: 'Dreamy & beautiful' },
-      { key: 'cozy',      emoji: '🧣', label: 'Cozy',       desc: 'Gezellig & close to home' },
-    ];
+    const moods = MOOD_OPTIONS.travel;
     const continents = ['Europe', 'Asia', 'Africa', 'North America', 'South America', 'Oceania'];
     const last = this.selectedTravelMood;
     const sel = this.selectedContinents;
@@ -1150,14 +1165,14 @@ class CHCSApp {
         ${this._backBtn('app.renderHome()')}
         <div class="mood-screen">
           <div class="mood-header">
-            <span class="mood-header-icon">✈️</span>
+            <span class="mood-header-icon">${CHCSApp.tile('travel', 'travel', 'lg')}</span>
             <h2>${t('Where do you want to go?')}</h2>
             <p>${t("Pick a vibe and we'll find a destination")}</p>
           </div>
           <div class="mood-grid stagger-in">
             ${moods.map(m => `
               <button class="mood-pill${last===m.key?' active':''}" onclick="app.selectTravelMood('${m.key}')">
-                <span class="mood-pill-emoji">${m.emoji}</span>
+                <span class="mood-pill-emoji">${CHCSApp.tile('travel', m.glyph)}</span>
                 <span class="mood-pill-label">${t(m.label)}</span>
                 <span class="mood-pill-desc">${t(m.desc)}</span>
               </button>`).join('')}
@@ -1173,7 +1188,7 @@ class CHCSApp {
             </div>
           </div>
           <button class="mood-surprise" onclick="app.selectTravelMood('surprise')">
-            <span class="mood-pill-emoji">🎲</span>
+            <span class="mood-pill-emoji">${CHCSApp.tile('travel', 'other')}</span>
             <span class="mood-pill-label">${t('Surprise me')}</span>
           </button>
         </div>
@@ -1377,9 +1392,7 @@ class CHCSApp {
     if (existing) existing.remove();
     const el = document.createElement('div');
     el.className = 'toast';
-    el.textContent = this.design === 'quiet'
-      ? msg.replace(EMOJI_RE, m => EMOJI_KEEP.has(m) ? m : '').replace(/\s{2,}/g, ' ').trim()
-      : msg;
+    el.textContent = msg.replace(EMOJI_RE, m => EMOJI_KEEP.has(m) ? m : '').replace(/\s{2,}/g, ' ').trim();
     document.body.appendChild(el);
     setTimeout(() => el.classList.add('toast-visible'), 10);
     setTimeout(() => { el.classList.remove('toast-visible'); setTimeout(() => el.remove(), 300); }, 1800);
@@ -1534,33 +1547,27 @@ class CHCSApp {
 
   _renderBookMoodScreen() {
     this._go('/books', t('Books'));
-    const moods = [
-      { key: 'gripping',    emoji: '😰', label: 'Gripping',    desc: 'Thriller, crime & horror' },
-      { key: 'funny',       emoji: '😂', label: 'Funny',       desc: 'Humour & satire' },
-      { key: 'fantasy',     emoji: '🧙', label: 'Fantasy',     desc: 'Fantasy & sci-fi' },
-      { key: 'moving',      emoji: '😢', label: 'Moving',      desc: 'Literary & heartfelt' },
-      { key: 'non-fiction', emoji: '🔍', label: 'Non-fiction', desc: 'Ideas & memoir' },
-    ];
+    const moods = MOOD_OPTIONS.books;
     const last = this.selectedBookMood;
     this._screen.innerHTML = `
       <section class="view" style="animation:fadeInUp .3s ease">
         ${this._backBtn('app.renderHome()')}
         <div class="mood-screen">
           <div class="mood-header">
-            <span class="mood-header-icon">📚</span>
+            <span class="mood-header-icon">${CHCSApp.tile('books', 'books', 'lg')}</span>
             <h2>${t('What should I read?')}</h2>
             <p>${t("Pick a mood and we'll find you a book")}</p>
           </div>
           <div class="mood-grid stagger-in">
             ${moods.map(m => `
               <button class="mood-pill${last===m.key?' active':''}" onclick="app.selectBookMood('${m.key}')">
-                <span class="mood-pill-emoji">${m.emoji}</span>
+                <span class="mood-pill-emoji">${CHCSApp.tile('books', m.glyph)}</span>
                 <span class="mood-pill-label">${t(m.label)}</span>
                 <span class="mood-pill-desc">${t(m.desc)}</span>
               </button>`).join('')}
           </div>
           <button class="mood-surprise" onclick="app.selectBookMood('surprise')">
-            <span class="mood-pill-emoji">🎲</span>
+            <span class="mood-pill-emoji">${CHCSApp.tile('books', 'other')}</span>
             <span class="mood-pill-label">${t('Surprise me')}</span>
           </button>
         </div>
@@ -1759,7 +1766,12 @@ class CHCSApp {
     this._go('/account', t('Account'));
     this._updateNav('account');
     const s = this.stats;
-    const histIcon = { food: '🍽️', movie: '🎬', book: '📚', travel: '✈️', playlist: '🎵', other: '🎲', week: '📅', duo: '👥' };
+    const tile = CHCSApp.tile;
+    const histIcon = {
+      ...Object.fromEntries(Object.entries(FAV_CATEGORY).map(([type, cat]) => [type, tile(cat, cat)])),
+      playlist: tile('music', 'music'), other: tile('other', 'other'),
+      week: tile('food', 'calendar'), duo: tile('other', 'people'),
+    };
     const recent = this.history.slice(0, 8);
     const fmtDate = ts => new Date(ts).toLocaleDateString(LANG === 'nl' ? 'nl-NL' : 'en-GB', { day: 'numeric', month: 'short' });
     this._screen.innerHTML = `
@@ -1796,7 +1808,7 @@ class CHCSApp {
           <div class="history-list">
             ${recent.map(h => `
               <div class="history-item">
-                <span class="history-icon">${histIcon[h.t] || '📌'}</span>
+                <span class="history-icon">${histIcon[h.t] || histIcon.other}</span>
                 <span class="history-name">${this._esc(h.n)}</span>
                 <span class="history-date">${fmtDate(h.ts)}</span>
               </div>`).join('')}
@@ -2182,7 +2194,7 @@ class CHCSApp {
         ${this._backBtn('app.renderHome()')}
         <div class="mood-screen">
           <div class="mood-header">
-            <span class="mood-header-icon">🎲</span>
+            <span class="mood-header-icon">${CHCSApp.tile('other', 'other', 'lg')}</span>
             <h2>${t('Can’t decide? We got you.')}</h2>
             <p>${t('Type your own options. CHCS picks one')}</p>
           </div>
@@ -2361,14 +2373,14 @@ class CHCSApp {
         ${this._backBtn('app.renderHome()')}
         <div class="mood-screen">
           <div class="mood-header">
-            <span class="mood-header-icon">👥</span>
+            <span class="mood-header-icon">${CHCSApp.tile('other', 'people', 'lg')}</span>
             <h2>${t('Duo mode')}</h2>
             <p>${t('You both swipe the same 8 cards. A match decides')}</p>
           </div>
           <div class="mood-grid stagger-in" style="grid-template-columns:1fr">
             ${Object.entries(cfg).map(([key, c]) => `
               <button class="mood-pill duo-pick" onclick="app.startDuo('${key}')">
-                <span class="mood-pill-emoji">${c.emoji}</span>
+                <span class="mood-pill-emoji">${CHCSApp.tile(key, key)}</span>
                 <span class="mood-pill-label">${t(c.label)}</span>
                 <span class="mood-pill-desc">${t(c.desc)}</span>
               </button>`).join('')}
