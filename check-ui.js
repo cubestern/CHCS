@@ -51,6 +51,28 @@ check('glyph: wraps a known body', () => {
   get(`delete GLYPHS.__probe`);
 });
 
+const REQUIRED_GLYPHS = [
+  // categories (keys equal the CATEGORIES ids)
+  'food', 'movies', 'music', 'books', 'travel', 'other',
+  // moods
+  'food-lazy', 'food-normal', 'food-adventurous', 'food-light', 'food-meaty',
+  'movies-chill', 'movies-intense', 'movies-think', 'movies-laugh', 'movies-short',
+  'music-chill', 'music-energy', 'music-focus', 'music-melancholy',
+  'books-gripping', 'books-funny', 'books-fantasy', 'books-moving', 'books-non-fiction',
+  'travel-culture', 'travel-adventure', 'travel-unwind', 'travel-romance', 'travel-cozy',
+  // states
+  'calendar', 'people',
+  // navigation
+  'home', 'search', 'heart', 'heart-fill', 'person', 'sun', 'moon', 'chevron-left', 'chevron-right',
+  // utility
+  'close', 'check', 'copy', 'share', 'refresh', 'edit', 'phone', 'info', 'code', 'mail',
+  'external', 'plus', 'arrow-right', 'clock',
+];
+check('glyphs: full set present and non-empty', () => {
+  const missing = REQUIRED_GLYPHS.filter(k => !get(`(GLYPHS[${JSON.stringify(k)}] || '').trim()`));
+  assert.deepStrictEqual(missing, []);
+});
+
 // ── Report ────────────────────────────────────────────────
 if (failures.length) {
   console.log(`${failures.length} UI check(s) failed:\n`);

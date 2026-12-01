@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHCS glyph review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=DM+Sans:opsz,wght@9..40,300..700&display=swap" rel="stylesheet">
+<style>
+  /* Review page for the glyph set in /glyphs.js. Not part of the app. */
+  :root {
+    --bg: #F3EDE5; --card: #FEFCF9; --ink: #2A2420; --ink-2: #6B5F55; --hair: rgba(60,40,20,.12);
+    --dark-bg: #1E1B18; --dark-card: #2A2622; --dark-ink: #F0E8DE; --dark-ink-2: #A89C90;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'DM Sans', system-ui, sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 40px 16px 80px; }
+  h1 { font-family: 'Fraunces', Georgia, serif; font-weight: 500; font-size: 34px; margin: 0 0 6px; letter-spacing: -.01em; }
+  h1 em { color: #C4993C; }
+  .lede { color: var(--ink-2); margin: 0 0 36px; max-width: 60ch; line-height: 1.5; }
+  section { margin-bottom: 44px; }
+  h2 { font-family: 'Fraunces', Georgia, serif; font-weight: 500; font-size: 22px; margin: 0 0 4px; }
+  h2 + p { color: var(--ink-2); margin: 0 0 14px; font-size: 14px; }
+  .panel { background: var(--card); border-radius: 20px; padding: 20px; box-shadow: 0 1px 2px rgba(60,40,20,.06); }
+  .panel.dark { background: var(--dark-bg); color: var(--dark-ink); margin-top: 10px; }
+  .label { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 10px; }
+  .dark .label { color: var(--dark-ink-2); }
+  .row { display: flex; flex-wrap: wrap; gap: 18px 16px; }
+  .row + .label { margin-top: 22px; }
+  .row + .row { margin-top: 16px; }
+  .cell { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 84px; }
+  .cell code { font: 11px/1.2 ui-monospace, Menlo, monospace; color: var(--ink-2); text-align: center; word-break: break-word; }
+  .row.tight { gap: 14px; }
+  .row.tight .cell { width: 64px; }
+
+  .pt { --s: 40px; width: var(--s); height: var(--s); border-radius: calc(var(--s) * .24);
+    display: grid; place-items: center; color: var(--c);
+    background: linear-gradient(180deg, #FFFFFF 0%, #F0EAE1 100%);
+    box-shadow: inset 0 1px 0 #fff, inset 0 0 0 .5px rgba(60,40,20,.07),
+                0 1px 1.5px rgba(40,30,20,.10), 0 4px 10px -3px rgba(40,30,20,.18); }
+  .pt svg { width: 23px; height: 23px; }
+  .pt.lg { --s: 64px; }
+  .pt.lg svg { width: 37px; height: 37px; }
+  .dark .pt { color: var(--cd);
+    background: linear-gradient(180deg, #3A3530 0%, #26231F 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.10), inset 0 0 0 .5px rgba(255,255,255,.05),
+                0 1px 1.5px rgba(0,0,0,.4), 0 4px 10px -3px rgba(0,0,0,.6); }
+  .bare { color: var(--ink); line-height: 0; }
+  .bare svg { width: 22px; height: 22px; }
+  .dark .bare { color: var(--dark-ink); }
+  .sizes { display: flex; align-items: center; gap: 14px; line-height: 0; color: var(--ink); }
+</style>
+</head>
+<body>
+<main>
+  <h1>CHCS glyphs, <em>for review</em></h1>
+  <p class="lede">Every icon the app will use, drawn as one set. Each group shows the large tile from the mood and header screens, the 40px tile from lists, the same tile in dark mode, and the bare icon as it sits in buttons and the tab bar.</p>
+  <div id="groups"></div>
+  <section>
+    <h2>Small sizes</h2>
+    <p>Utility and navigation glyphs at 13, 16, 18 and 22px, the sizes they get inside buttons and rows.</p>
+    <div class="panel" id="sizes"></div>
+  </section>
+</main>
+<script src="/glyphs.js"></script>
+<script>
+  // Light and dark category colours, from the spec's Materials section.
+  const COLORS = {
+    food: ['#B8882A', '#D9B05A'], movies: ['#1B6B6D', '#3FC2C0'], music: ['#5A8A4A', '#8DBA78'],
+    books: ['#4A7AB5', '#7FA6DA'], travel: ['#3A8A96', '#5FBCC8'], other: ['#8A5096', '#BC8AC8'],
+    ink: ['#2A2420', '#F0E8DE'],
+  };
+  const GROUPS = [
+    ['Categories', 'The six category glyphs. "other" is also the Surprise me tile.',
+      ['food', 'movies', 'music', 'books', 'travel', 'other']],
+    ['Food moods', 'Lazy, Normal, Adventurous, Light, Meaty.',
+      ['food-lazy', 'food-normal', 'food-adventurous', 'food-light', 'food-meaty']],
+    ['Movie moods', 'Chill, Intense, Make me think, Make me laugh, Under 2 hours.',
+      ['movies-chill', 'movies-intense', 'movies-think', 'movies-laugh', 'movies-short']],
+    ['Music moods', 'Chill, Energy, Focus, Melancholy.',
+      ['music-chill', 'music-energy', 'music-focus', 'music-melancholy']],
+    ['Book moods', 'Gripping, Funny, Fantasy, Moving, Non-fiction.',
+      ['books-gripping', 'books-funny', 'books-fantasy', 'books-moving', 'books-non-fiction']],
+    ['Travel moods', 'Culture, Adventure, Unwind, Romance, Cozy.',
+      ['travel-culture', 'travel-adventure', 'travel-unwind', 'travel-romance', 'travel-cozy']],
+    ['States', 'The week-is-set state and history row, and the Duo header and history row.',
+      ['calendar', 'people']],
+    ['Navigation', 'Tab bar, theme toggle and chevrons.',
+      ['home', 'search', 'heart', 'heart-fill', 'person', 'sun', 'moon', 'chevron-left', 'chevron-right']],
+    ['Utility', 'Decision and action buttons, Account and About rows.',
+      ['close', 'check', 'copy', 'share', 'refresh', 'edit', 'phone', 'info', 'code', 'mail', 'external', 'plus', 'arrow-right', 'clock']],
+  ];
+  const colourOf = key => {
+    if (key === 'calendar') return COLORS.food;
+    if (key === 'people') return COLORS.other;
+    return COLORS[key.split('-')[0]] || COLORS.ink;
+  };
+  const tile = (key, lg) => {
+    const [c, cd] = colourOf(key);
+    return `<span class="pt${lg ? ' lg' : ''}" style="--c:${c};--cd:${cd}">${glyph(key)}</span>`;
+  };
+  const cells = (keys, make, cls = '') => `<div class="row ${cls}">${keys.map(k => `<div class="cell">${make(k)}<code>${k}</code></div>`).join('')}</div>`;
+
+  document.getElementById('groups').innerHTML = GROUPS.map(([title, note, keys]) => `
+    <section>
+      <h2>${title}</h2><p>${note}</p>
+      <div class="panel">
+        <p class="label">64px tile</p>${cells(keys, k => tile(k, true))}
+        <p class="label">40px tile</p>${cells(keys, k => tile(k), 'tight')}
+        <p class="label">Bare, 22px</p>${cells(keys, k => `<span class="bare">${glyph(k)}</span>`, 'tight')}
+      </div>
+      <div class="panel dark">
+        <p class="label">Dark: 40px graphite tile and bare</p>${cells(keys, k => tile(k), 'tight')}
+        ${cells(keys, k => `<span class="bare">${glyph(k)}</span>`, 'tight')}
+      </div>
+    </section>`).join('');
+
+  const small = GROUPS.slice(-2).flatMap(g => g[2]);
+  document.getElementById('sizes').innerHTML = cells(small,
+    k => `<span class="sizes">${[13, 16, 18, 22].map(s => glyph(k, s)).join('')}</span>`)
+    .replace(/class="cell"/g, 'class="cell" style="width:120px"');
+</script>
+</body>
+</html>
