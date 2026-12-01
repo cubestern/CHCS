@@ -144,6 +144,8 @@ class CHCSApp {
     // it lets the hint offer a real install button instead of instructions.
     window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); this._installPrompt = e; });
     window.addEventListener('popstate', () => this._routeFromLocation());
+    window.addEventListener('resize', () => this._placeLenses());
+    if (document.fonts) document.fonts.ready.then(() => this._placeLenses());
 
     const deepLink = location.pathname !== '/';
     // A buyer coming back from Stripe lands on /?plus=<session id>; that takes
@@ -166,6 +168,7 @@ class CHCSApp {
     localStorage.setItem('chcs_lang', lang);
     this._applyStaticLang();
     this.renderAccount();
+    this._placeLenses();
   }
 
   // Fills [data-glyph] placeholders in the static shell (the bottom bar) with
@@ -219,6 +222,7 @@ class CHCSApp {
     if (!el) return el;
     el.innerHTML = html;
     CHCSApp.stripEmoji(el);
+    this._placeLenses(el);
     return el;
   }
 
@@ -1481,7 +1485,7 @@ class CHCSApp {
 
   // ── Shared helpers ─────────────────────────────────────
   _backBtn(action) {
-    return `<button class="back-btn" onclick="${action}">${glyph('chevron-left', 16)} ${t('Back')}</button>`;
+    return `<button class="back-btn" onclick="${action}" aria-label="${t('Back')}">${glyph('chevron-left', 16)}<span class="back-btn-label">${t('Back')}</span></button>`;
   }
 
 
@@ -1492,6 +1496,45 @@ class CHCSApp {
     const map = { home: 'nav-home', search: 'nav-search', favorites: 'nav-favorites', account: 'nav-account' };
     const el = map[view] && document.getElementById(map[view]);
     if (el) el.classList.add('active');
+    // The lens glides only between two destinations; arriving from a screen
+    // with no tab (a mood screen, an item page) it simply appears in place.
+    const nav = document.querySelector('.app-nav');
+    const lens = nav && nav.querySelector(':scope > .lens');
+    const placed = !!lens && !!lens.style.width && !lens.classList.contains('lens-off');
+    const moved = !!el && el.id !== this._navActive;
+    this._navActive = el ? el.id : null;
+    this._placeLens(nav, el || null, placed && moved);
+  }
+
+  // Moves a glass control's lens (the bright pill that marks the selection)
+  // under target. With animate it springs there and squishes briefly; with no
+  // target it fades out. Groups without a lens are left alone.
+  _placeLens(group, target, animate) {
+    const lens = group && group.querySelector(':scope > .lens');
+    if (!lens) return;
+    lens.classList.toggle('lens-off', !target);
+    if (!target) return;
+    if (!animate) lens.style.transition = 'none';
+    lens.style.left = `${target.offsetLeft}px`;
+    lens.style.width = `${target.offsetWidth}px`;
+    if (animate) {
+      lens.classList.add('squish');
+      clearTimeout(lens._squishTimer);
+      lens._squishTimer = setTimeout(() => lens.classList.remove('squish'), 220);
+    } else {
+      void lens.offsetWidth; // commit the jump before transitions come back
+      lens.style.transition = '';
+    }
+  }
+
+  // Re-seats every lens under root on its group's active item, without motion.
+  // Runs after each paint, on resize and once fonts have loaded, since all of
+  // those can change where the active item sits.
+  _placeLenses(root = document) {
+    root.querySelectorAll('.lens').forEach(lens => {
+      const group = lens.parentElement;
+      this._placeLens(group, group.querySelector(':scope > .active'), false);
+    });
   }
 
   // ── Favorites ──────────────────────────────────────────
@@ -1820,21 +1863,21 @@ class CHCSApp {
         <div class="settings-card">
           <div class="settings-row">
             <span class="settings-label">${t('Theme')}</span>
-            <div class="seg">
+            <div class="seg"><span class="lens" aria-hidden="true"></span>
               <button class="seg-btn${this.theme === 'light' ? ' active' : ''}" data-theme-opt="light" onclick="app.setThemeChoice('light')">${t('Light')}</button>
               <button class="seg-btn${this.theme === 'dark' ? ' active' : ''}" data-theme-opt="dark" onclick="app.setThemeChoice('dark')">${t('Dark')}</button>
             </div>
           </div>
           <div class="settings-row">
             <span class="settings-label">${t('Design')}</span>
-            <div class="seg">
+            <div class="seg"><span class="lens" aria-hidden="true"></span>
               <button class="seg-btn${this.design === 'elegant' ? ' active' : ''}" data-design-opt="elegant" onclick="app.setDesign('elegant')">${t('Elegant')}</button>
               <button class="seg-btn${this.design === 'quiet' ? ' active' : ''}" data-design-opt="quiet" onclick="app.setDesign('quiet')">${t('Quiet')}</button>
             </div>
           </div>
           <div class="settings-row">
             <span class="settings-label">${t('Language')}</span>
-            <div class="seg">
+            <div class="seg"><span class="lens" aria-hidden="true"></span>
               <button class="seg-btn${LANG === 'en' ? ' active' : ''}" onclick="app.setLang('en')">English</button>
               <button class="seg-btn${LANG === 'nl' ? ' active' : ''}" onclick="app.setLang('nl')">Nederlands</button>
             </div>
@@ -1951,6 +1994,8 @@ class CHCSApp {
     localStorage.setItem('chcs_theme', t);
     document.querySelectorAll('.seg-btn[data-theme-opt]').forEach(b =>
       b.classList.toggle('active', b.getAttribute('data-theme-opt') === t));
+    const on = document.querySelector('.seg-btn[data-theme-opt].active');
+    if (on) this._placeLens(on.parentElement, on, true);
   }
 
   saveName(v) {

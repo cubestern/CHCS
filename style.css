@@ -2743,6 +2743,10 @@ button {
   box-shadow: var(--shadow-xs);
 }
 
+/* The sliding selection inside a glass control. Only elegant draws glass, so
+   the lens is off everywhere else (see the elegant layer). */
+.lens { display: none; }
+
 .sync-explain {
   font-size: 0.78rem;
   color: var(--text-secondary);
@@ -3585,6 +3589,170 @@ button.ob-skip:hover { color: var(--teal); }
   letter-spacing: 0;
 }
 
+
+/* ----- Liquid glass ------------------------------------------------------
+   Exactly three things are glass: the bottom bar, segmented controls and the
+   round back button. Milk glass in light, smoked in dark. There is no real
+   refraction (Safari on iOS cannot filter a backdrop through SVG); the look
+   comes from blur and saturation, inset highlights and a masked gradient rim.
+   Selection is a lens that springs to the chosen item (app.js _placeLens). */
+[data-design="elegant"] .app-nav,
+[data-design="elegant"] .seg,
+[data-design="elegant"] .back-btn {
+  isolation: isolate;
+  border: 0;
+  background: linear-gradient(180deg, rgba(255, 252, 247, 0.58) 0%, rgba(255, 252, 247, 0.34) 100%);
+  -webkit-backdrop-filter: blur(14px) saturate(185%);
+  backdrop-filter: blur(14px) saturate(185%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(255, 255, 255, 0.35),
+              0 0 0 0.5px rgba(60, 40, 20, 0.10), 0 8px 24px rgba(60, 40, 20, 0.13), 0 1px 3px rgba(60, 40, 20, 0.07);
+}
+[data-design="elegant"] .seg,
+[data-design="elegant"] .back-btn { position: relative; }
+
+[data-design="elegant"] .app-nav::before,
+[data-design="elegant"] .seg::before,
+[data-design="elegant"] .back-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.2px;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(135deg, #fff 0%, rgba(255, 255, 255, 0.2) 32%, rgba(255, 255, 255, 0) 52%,
+              rgba(255, 255, 255, 0.25) 78%, rgba(255, 255, 255, 0.9) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+[data-design="elegant"][data-theme="dark"] .app-nav,
+[data-design="elegant"][data-theme="dark"] .seg,
+[data-design="elegant"][data-theme="dark"] .back-btn {
+  background: linear-gradient(180deg, rgba(52, 47, 42, 0.62) 0%, rgba(30, 27, 24, 0.48) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+              0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+[data-design="elegant"][data-theme="dark"] .app-nav::before,
+[data-design="elegant"][data-theme="dark"] .seg::before,
+[data-design="elegant"][data-theme="dark"] .back-btn::before {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.05) 32%,
+              rgba(255, 255, 255, 0) 52%, rgba(255, 255, 255, 0.05) 78%, rgba(255, 255, 255, 0.25) 100%);
+}
+
+[data-design="elegant"] .lens {
+  display: block;
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: 0;
+  border-radius: 99px;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(255, 255, 255, 0.74) 100%);
+  box-shadow: inset 0 1px 1px #fff, inset 0 -1.5px 3px rgba(60, 40, 20, 0.05),
+              0 0 0 0.5px rgba(60, 40, 20, 0.07), 0 3px 10px rgba(60, 40, 20, 0.16);
+  transition: left 0.5s cubic-bezier(0.34, 1.5, 0.5, 1), width 0.5s cubic-bezier(0.34, 1.5, 0.5, 1),
+              transform 0.25s ease, opacity 0.2s ease;
+}
+[data-design="elegant"] .lens.squish { transform: scale(1.12, 0.9); }
+[data-design="elegant"] .lens.lens-off { opacity: 0; }
+[data-design="elegant"][data-theme="dark"] .lens {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.09) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 0 0 0.5px rgba(255, 255, 255, 0.10),
+              0 3px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* Labels stay for screen readers; the glass shows icons only. */
+[data-design="elegant"] .nav-item .nav-label,
+[data-design="elegant"] .back-btn-label {
+  display: block;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Bottom bar: a floating pill. */
+[data-design="elegant"] .app-nav {
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  /* max-content, not auto: with left: 50% an auto width would shrink to the
+     right half of the screen. */
+  width: max-content;
+  max-width: calc(100% - 32px);
+  gap: 2px;
+  padding: 4px;
+  border-radius: 99px;
+}
+[data-design="elegant"] .nav-item {
+  position: relative;
+  z-index: 1;
+  flex: 0 1 auto;
+  width: 56px;
+  min-width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  color: var(--text-secondary);
+}
+[data-design="elegant"] .nav-item:hover { border: 0; background: none; color: var(--text-primary); }
+[data-design="elegant"] .nav-item.active { border: 0; background: none; color: var(--teal); }
+
+/* Segmented control (Account switches, the Saved filter). */
+[data-design="elegant"] .seg { display: inline-flex; gap: 0; padding: 4px; border-radius: 99px; }
+[data-design="elegant"] .seg-btn {
+  position: relative;
+  z-index: 1;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: none;
+  box-shadow: none;
+  /* Weight changes at once: a tweened weight would let the lens measure a
+     half-bold button and land a pixel short. */
+  transition: color 0.2s ease;
+}
+[data-design="elegant"] .seg-btn.active { background: none; box-shadow: none; font-weight: 600; color: var(--text-primary); }
+
+/* Back button: a round glass button with a chevron. */
+[data-design="elegant"] .back-btn {
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  margin-bottom: 20px;
+  border-radius: 50%;
+  color: var(--text-primary);
+}
+[data-design="elegant"] .back-btn:hover { color: var(--teal); }
+[data-design="elegant"] .back-btn .glyph { position: relative; z-index: 1; margin-left: -1px; }
+
+/* Without backdrop-filter the glass would be see-through; fall back to a
+   near-opaque fill of the same tint so labels stay legible. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-design="elegant"] .app-nav,
+  [data-design="elegant"] .seg,
+  [data-design="elegant"] .back-btn { background: rgba(255, 252, 247, 0.94); }
+  [data-design="elegant"][data-theme="dark"] .app-nav,
+  [data-design="elegant"][data-theme="dark"] .seg,
+  [data-design="elegant"][data-theme="dark"] .back-btn { background: rgba(30, 27, 24, 0.94); }
+}
+
+/* Reduced motion: the lens still moves, but without overshoot or squish. */
+@media (prefers-reduced-motion: reduce) {
+  [data-design="elegant"] .lens { transition: left 0.2s ease, width 0.2s ease, opacity 0.2s ease; }
+  [data-design="elegant"] .lens.squish { transform: none; }
+}
 
 /* Elegant shows no emoji either: app.js strips them at paint time, in every
    design. Wrappers that only ever held an emoji would be empty boxes, so they
