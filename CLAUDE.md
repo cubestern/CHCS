@@ -25,6 +25,8 @@ Cache-busting is manual: bump the `?v=N` query string on `<script>` and `<link>`
 - **`index.html`**: shell with a `#mainContent` mount point and a fixed bottom bar. There is deliberately **no header**: the bottom bar carries everything, including the theme toggle as its fifth item (a control, so it has no `id` and `_updateNav()` never marks it active). `.app-main` supplies the top padding the header used to.
 - **`style.css`**: all styles. CSS custom properties handle light/dark theming via `[data-theme]` on `<html>`.
 - **`data/*.js`**: content as top-level `const` arrays. Loaded via `<script>` tags in `index.html` so each global is available to `app.js`.
+- **`glyphs.js`**: the CHCS glyph set. `GLYPHS` maps a name to inner SVG markup on a 24-unit grid, and `glyph(name, size, cls)` wraps one in an `<svg>`. Loaded before `app.js`. Every icon in the app, in every design, comes from here: category and mood glyphs (`food`, `movies-think`, …), navigation and utility glyphs. There is no inline `<svg>` left in `app.js` or `index.html`; `index.html` marks its slots with `data-glyph`.
+- **`check-ui.js`**: loads the data files, `glyphs.js` and `app.js` into a sandbox without booting the app and checks the pure helpers the templates are built from (the glyph set, `MOOD_OPTIONS`, tiles, the deck title, the slab, Saved's facts and filter). Run **`node check-ui.js`** before committing; output must be `All UI checks passed.`
 - **`images/`**: content images referenced from the app (as opposed to `icons/`, which is app iconography and the OG image). Cache-busted with `?v=N` like everything else, and not in the service worker `SHELL`: any same-origin asset is cached on first fetch anyway.
 - **`sw.js`** + **`manifest.json`**: PWA support. Service worker is network-first for HTML (so deploys are visible immediately) and cache-first for assets.
 
@@ -99,7 +101,13 @@ Two themes driven by `data-theme="light|dark"` on `<html>`. CSS variables are de
 
 Independently of theme, `data-design="elegant|quiet"` on `<html>` selects a **design layer**, both are override blocks at the bottom of [style.css](style.css), stacked on the base styles, and both work in either theme:
 
-- **elegant** (default): refined and editorial: italic serif headings, dark hero card, soft shadows.
+- **elegant** (default): refined and editorial, made "strakker" in December 2026 (spec: [docs/superpowers/specs/2026-12-01-strakker-elegant-design.md](docs/superpowers/specs/2026-12-01-strakker-elegant-design.md)). Its vocabulary:
+  - **Porcelain tiles** (graphite in dark): a squircle lit from above, glyph in the category colour. `--c` comes from a `data-cat` attribute; `CHCSApp.tile(cat, glyph, size)` builds one, 40px in lists and 64px (`tile-lg`) in headers.
+  - **Liquid glass** on exactly three things: the bottom bar, segmented controls (`.seg`) and the round back button. Blur, saturation, inset highlights and a masked rim; no real refraction, because Safari on iOS cannot filter a backdrop through SVG. Selection is a `.lens` that `_placeLens()` springs to the active item, and `_placeLenses()` re-seats every lens after each paint, on resize and once fonts load.
+  - **The split dagkaart**: an espresso top with gold light (`.hero-top`) over a card-coloured body (`.hero-body`).
+  - **Grouped lists**: Browse, the mood screens and Saved are inset cards of rows (tile, title over meta, chevron) with hairlines that start after the tile.
+  - **Slabs**: swipe cards and item pages open with a tinted category slab, `CHCSApp.slab(cat, facts)`. Swipe screens get a deck bar titled "Category · Mood" (`CHCSApp.deckTitle`).
+  - **Kalender fact tiles** lead the rows on Saved: a small label over one number (`MIN`, `PAGES`, `DAYS`) from `CHCSApp.factFor()`. Saved also gets a category filter (`setSavedFilter`), which is screen state only: not in the URL, not stored.
 - **quiet**: monochrome iOS, built from the "turn 3" Claude Design concepts. **It does not share elegant's palette**: it redefines the colour variables to pure greyscale in both themes and collapses `--teal` and `--gold` to a single ink (black in light, white in dark), so the only emphatic thing on a screen is the act of choosing. Also **no emoji**.
 
   Quiet's vocabulary, and the reasons it deviates from the base styles:
@@ -110,9 +118,11 @@ Independently of theme, `data-design="elegant|quiet"` on `<html>` selects a **de
   - **Ink fill marks the chosen thing**: hero slab, `.btn-primary`, `.action-accept`, `.mood-pill.active`, `.filter-chip.active`.
   - The bottom bar drops its bordered circles for plain glyphs, and `body::before`'s tinted radial washes are switched off (they are the last hue in the app).
 
+  Quiet's icons come from the same glyph set, in ink, wherever quiet already showed an icon. The rest of elegant's new pieces (glass and lens, mood and header tiles, slabs) are hidden or neutralised in quiet's block. What quiet does show: the Kalender tiles and the filter on Saved, in its own greys, and the deck bar title.
+
   Two base rules need a manual flip whenever they are touched: `.hero-btn` and `.hero-label` read `--gold` directly, which is ink in quiet and would go black-on-black on the ink slab, so quiet overrides both. Same for `.action-accept`'s hardcoded white label, which has to follow `--teal` when it inverts to white in dark.
 
-Quiet's emoji removal is not CSS, emoji sit in the templates (~90 places) and in some playlist titles. Instead every view paints through `this._screen.innerHTML` (or `_paintInto(el, html)` for the search results and share card) rather than touching `#mainContent` directly, and that choke point calls `CHCSApp.stripEmoji()` when the design is quiet. It walks text nodes, so attributes, URLs and ids are never touched. Monochrome marks that read as typography are kept via `EMOJI_KEEP` (♥ ♡; ✓ ✗ → ✦ are not pictographic and never match). Wrapper elements that only held an emoji are hidden in the CSS layer so they don't leave gaps. **When adding a view, assign to `this._screen.innerHTML`, not to `#mainContent` directly**, or it will keep its emoji in quiet.
+Emoji removal is not CSS, and it runs in **every design**: emoji sit in the templates and in some playlist titles. Every view paints through `this._screen.innerHTML` (or `_paintInto(el, html)` for the search results, the share card and the Saved list) rather than touching `#mainContent` directly, and that choke point calls `CHCSApp.stripEmoji()` and then `_placeLenses()`. It walks text nodes, so attributes, URLs and ids are never touched. Monochrome marks that read as typography are kept via `EMOJI_KEEP` (♥ ♡; ✓ ✗ → ✦ are not pictographic and never match). Wrapper elements that only held an emoji are hidden in the CSS layers so they don't leave gaps; where an emoji carried meaning, elegant shows a glyph tile instead. **When adding a view, assign to `this._screen.innerHTML`, not to `#mainContent` directly**, or it will keep its emoji and its lenses will sit in the wrong place.
 
 The valid values live in the `DESIGNS` array in [app.js](app.js); `CHCSApp.resolveDesign()` maps anything else back to `'elegant'`, which is how the retired `'classic'` option is migrated. Adding a design means adding it to `DESIGNS`, adding a `[data-design="…"]` block, and adding a button in `renderAccount()`.
 
@@ -167,7 +177,7 @@ The monthly content-batch routine prompt lives in [routines/monthly-content-batc
 | Method | What it renders |
 |---|---|
 | `renderHome()` | Daily-pick hero, category grid, duo banner |
-| `renderFoodMoodScreen()` / `renderMovieMoodScreen()` / `renderMusicMoodScreen()` / `renderTravelMoodScreen()` | Mood selection per category |
+| `renderFoodMoodScreen()` / `renderMovieMoodScreen()` / `renderMusicMoodScreen()` / `renderTravelMoodScreen()` | Mood selection per category, built from `MOOD_OPTIONS` (key, label, description and glyph `<category>-<key>` per mood, in screen order; also feeds the deck title) |
 | `renderMealCard()` / `renderMovieCard()` / `renderPlaylistCard()` / `renderTravelCard()` | Individual swipe cards / result cards |
 | `renderFavorites()` | Saved items across categories |
 | `renderSearch()` | Cross-category search |

@@ -277,7 +277,7 @@ class CHCSApp {
   }
 
   // Every view paints through here instead of touching #mainContent directly,
-  // which gives the quiet design a single place to strip emoji from all of them.
+  // which gives every design a single place to strip emoji and seat the lenses.
   get _screen() {
     const app = this;
     return {
