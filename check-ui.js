@@ -123,6 +123,37 @@ check('slab', () => {
   assert.ok(s.endsWith('<span class="slab-facts">Mediterranean<br>15 min</span></div>'));
 });
 
+// ── Saved ─────────────────────────────────────────────────
+check('factFor', () => {
+  const f = (type, item) => get(`CHCSApp.factFor(${JSON.stringify(type)}, ${JSON.stringify(item)})`);
+  assert.deepStrictEqual(f('food', { prepTime: 15 }), { label: 'MIN', value: '15', long: false });
+  assert.deepStrictEqual(f('movie', { runtime: 128 }), { label: 'MIN', value: '128', long: false });
+  assert.deepStrictEqual(f('book', { pages: 422 }), { label: 'PAGES', value: '422', long: false });
+  assert.deepStrictEqual(f('travel', { duration: '3–5 days' }), { label: 'DAYS', value: '3–5', long: true });
+  assert.deepStrictEqual(f('travel', { duration: '10–14 days' }), { label: 'DAYS', value: '10–14', long: true });
+  assert.deepStrictEqual(f('travel', { duration: '1 day' }), { label: 'DAYS', value: '1', long: false });
+  assert.deepStrictEqual(f('travel', { duration: 'weekend' }), { label: 'DAYS', value: '2', long: false });
+  assert.strictEqual(f('travel', { duration: '2 weeks' }), null);
+  assert.strictEqual(f('movie', {}), null);
+});
+check('factFor: every travel duration in the data parses', () => {
+  const bad = get(`TRAVEL.filter(x => !CHCSApp.factFor('travel', x)).map(x => x.id + ' ' + x.duration)`);
+  assert.deepStrictEqual(bad, []);
+});
+check('factTileHTML falls back to the glyph tile', () => {
+  assert.ok(get(`CHCSApp.factTileHTML('travel', { duration: '2 weeks' })`).startsWith('<span class="tile" data-cat="travel">'));
+  assert.strictEqual(get(`CHCSApp.factTileHTML('book', { pages: 307 })`), '<span class="fact-tile" data-cat="books"><i>PAGES</i><b>307</b></span>');
+});
+check('savedSegments and resolveSegment', () => {
+  assert.deepStrictEqual(get(`CHCSApp.savedSegments(['book','food','book'])`), ['all','food','book']);
+  assert.deepStrictEqual(get(`CHCSApp.savedSegments(['travel','movie','food','book'])`), ['all','food','movie','book','travel']);
+  assert.deepStrictEqual(get(`CHCSApp.savedSegments(['movie','movie'])`), []);
+  assert.deepStrictEqual(get(`CHCSApp.savedSegments([])`), []);
+  assert.strictEqual(get(`CHCSApp.resolveSegment('book', ['all','food','book'])`), 'book');
+  assert.strictEqual(get(`CHCSApp.resolveSegment('book', ['all','food','movie'])`), 'all');
+  assert.strictEqual(get(`CHCSApp.resolveSegment('book', [])`), 'all');
+});
+
 // ── Report ────────────────────────────────────────────────
 if (failures.length) {
   console.log(`${failures.length} UI check(s) failed:\n`);

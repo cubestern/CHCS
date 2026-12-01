@@ -133,6 +133,7 @@ class CHCSApp {
     this.currentBook = null;
     this.selectedBookMood = null;
     this.usedBookIds = new Set();
+    this.savedFilter = 'all';
     this.isSpinning = false;
     this.checkedItems = new Set(JSON.parse(localStorage.getItem('chcs_checked') || '[]'));
     document.documentElement.setAttribute('data-theme', this.theme);
@@ -204,6 +205,43 @@ class CHCSApp {
   static deckTitle(cat, moodKey) {
     const opt = (MOOD_OPTIONS[cat] || []).find(o => o.key === moodKey);
     return t(CATEGORIES[cat].name) + (opt ? ` <span class="deck-mood">· ${t(opt.label)}</span>` : '');
+  }
+
+  // The Kalender fact for a saved item: a small label over one number.
+  // Travel durations read "3–5 days", "1 day" or "weekend"; any other form
+  // has no fact, and its row falls back to the category tile.
+  static factFor(type, item) {
+    const num = v => (Number.isFinite(v) ? String(v) : null);
+    let label, value;
+    if (type === 'food') { label = 'MIN'; value = num(item.prepTime); }
+    else if (type === 'movie') { label = 'MIN'; value = num(item.runtime); }
+    else if (type === 'book') { label = 'PAGES'; value = num(item.pages); }
+    else if (type === 'travel') {
+      label = 'DAYS';
+      const d = String(item.duration || '').trim();
+      const m = d.match(/^(\d+(?:–\d+)?) days?$/);
+      value = d === 'weekend' ? '2' : m ? m[1] : null;
+    } else return null;
+    return value ? { label, value, long: value.includes('–') } : null;
+  }
+
+  static factTileHTML(type, item) {
+    const cat = FAV_CATEGORY[type];
+    const f = CHCSApp.factFor(type, item);
+    if (!f) return CHCSApp.tile(cat, cat);
+    return `<span class="fact-tile" data-cat="${cat}"><i>${t(f.label)}</i><b${f.long ? ' class="long"' : ''}>${f.value}</b></span>`;
+  }
+
+  // Saved's filter: 'all' plus each saved type in a fixed order, or nothing
+  // at all when everything saved is of one type.
+  static savedSegments(types) {
+    const present = ['food', 'movie', 'book', 'travel'].filter(x => types.includes(x));
+    return present.length < 2 ? [] : ['all', ...present];
+  }
+
+  // A filter whose category has emptied out falls back to All.
+  static resolveSegment(selected, segments) {
+    return segments.includes(selected) ? selected : 'all';
   }
 
   // 'classic' was retired; anyone still on it lands back on the default.
@@ -1793,40 +1831,68 @@ class CHCSApp {
   renderFavorites() {
     this._go('/saved', t('Saved'));
     this._updateNav('favorites');
-    const favItems = [...this.favorites].map(key => {
-      const [type, id] = key.split(':');
-      if (type === 'food')   { const m = MEALS.find(x => x.id === id);   return m ? { type, item: m } : null; }
-      if (type === 'movie')  { const m = MOVIES.find(x => x.id === id);  return m ? { type, item: m } : null; }
-      if (type === 'book')   { const b = BOOKS.find(x => x.id === id);   return b ? { type, item: b } : null; }
-      if (type === 'travel') { const t = TRAVEL.find(x => x.id === id);  return t ? { type, item: t } : null; }
-      return null;
-    }).filter(Boolean);
-
-    const iconFor  = type => ({ food: '🍽️', movie: '🎬', book: '📚', travel: '✈️' }[type] || '📌');
-    const titleFor = ({ type, item }) => type === 'movie' ? item.title : type === 'book' ? item.title : item.name;
-    const metaFor  = ({ type, item }) => type === 'food' ? `${item.cuisine} · ${item.prepTime} min` : type === 'movie' ? `${item.year} · ${item.genre}` : type === 'book' ? `${item.author} · ${item.year}` : `${item.country} · ${t(item.type)}`;
-    const openFn   = ({ type, item }) => type === 'food' ? `app._openMeal('${item.id}')` : type === 'movie' ? `app._openMovie('${item.id}')` : type === 'book' ? `app._openBook('${item.id}')` : `app._openTravel('${item.id}')`;
+    const favItems = this._savedItems();
+    const segments = CHCSApp.savedSegments(favItems.map(f => f.type));
+    this.savedFilter = CHCSApp.resolveSegment(this.savedFilter, segments);
+    const segLabel = s => s === 'all' ? t('All') : t(CATEGORIES[FAV_CATEGORY[s]].name);
 
     this._screen.innerHTML = `
       <section class="view" style="animation:fadeInUp .3s ease">
         <h2 class="section-title" style="margin-bottom:24px">${t('Saved')}</h2>
-        ${favItems.length ? `<div class="fav-list">${favItems.map(fav => `
-          <div class="fav-item" onclick="${openFn(fav)}">
-            <div class="fav-icon">${iconFor(fav.type)}</div>
-            <div class="fav-info">
-              <div class="fav-title">${titleFor(fav)}</div>
-              <div class="fav-meta">${metaFor(fav)}</div>
-            </div>
-            <button class="fav-remove" onclick="event.stopPropagation();app.toggleFavorite('${fav.type}','${fav.item.id}');app.renderFavorites()" title="Remove">
-              ${glyph('close', 16)}
-            </button>
-          </div>`).join('')}</div>`
+        ${favItems.length ? `
+          ${segments.length ? `<div class="seg seg-filter"><span class="lens" aria-hidden="true"></span>${segments.map(s => `
+            <button class="seg-btn${s === this.savedFilter ? ' active' : ''}" data-seg="${s}" onclick="app.setSavedFilter('${s}')">${segLabel(s)}</button>`).join('')}
+          </div>` : ''}
+          <div id="savedList" class="fav-list">${this._savedRowsHTML(favItems)}</div>`
         : `<div class="fav-empty">
             <div class="fav-empty-icon">♡</div>
             <p>${t('Nothing saved yet.')}</p>
             <p class="fav-empty-hint">${t('Tap the heart on any result to save it here.')}</p>
           </div>`}
       </section>`;
+  }
+
+  // Saved items in saved order, skipping any id the data no longer has.
+  _savedItems() {
+    const pools = { food: MEALS, movie: MOVIES, book: BOOKS, travel: TRAVEL };
+    return [...this.favorites].map(key => {
+      const [type, id] = key.split(':');
+      const item = pools[type] && pools[type].find(x => x.id === id);
+      return item ? { type, item } : null;
+    }).filter(Boolean);
+  }
+
+  _savedRowsHTML(favItems) {
+    const titleFor = ({ type, item }) => type === 'movie' || type === 'book' ? item.title : item.name;
+    const metaFor  = ({ type, item }) => type === 'food' ? `${item.cuisine} · ${item.prepTime} min` : type === 'movie' ? `${item.year} · ${item.genre}` : type === 'book' ? `${item.author} · ${item.year}` : `${item.country} · ${t(item.type)}`;
+    const openFn   = ({ type, item }) => type === 'food' ? `app._openMeal('${item.id}')` : type === 'movie' ? `app._openMovie('${item.id}')` : type === 'book' ? `app._openBook('${item.id}')` : `app._openTravel('${item.id}')`;
+    const shown = this.savedFilter === 'all' ? favItems : favItems.filter(f => f.type === this.savedFilter);
+    return shown.map(fav => `
+      <div class="fav-item" onclick="${openFn(fav)}">
+        ${CHCSApp.factTileHTML(fav.type, fav.item)}
+        <div class="fav-info">
+          <div class="fav-title">${titleFor(fav)}</div>
+          <div class="fav-meta">${metaFor(fav)}</div>
+        </div>
+        ${glyph('chevron-right', 13)}
+      </div>`).join('');
+  }
+
+  // Switches the Saved filter in place: the lens springs to the new segment
+  // and only the list repaints, so the control itself is never re-created.
+  setSavedFilter(seg) {
+    this.savedFilter = seg;
+    const segEl = document.querySelector('.seg-filter');
+    if (!segEl) return;
+    let btn = null;
+    segEl.querySelectorAll('.seg-btn').forEach(b => {
+      const on = b.dataset.seg === seg;
+      b.classList.toggle('active', on);
+      if (on) btn = b;
+    });
+    this._placeLens(segEl, btn, true);
+    const list = document.getElementById('savedList');
+    if (list) this._paintInto(list, this._savedRowsHTML(this._savedItems()));
   }
 
   // ── Account ─────────────────────────────────────────────

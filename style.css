@@ -2112,22 +2112,11 @@ button {
   background: var(--bg-card-hover);
 }
 
-.fav-icon { font-size: 1.4rem; flex-shrink: 0; }
-
 .fav-info { flex: 1; min-width: 0; }
 
-.fav-title {
-  font-weight: 600;
-  color: var(--text-primary);
-  font-size: 0.95rem;
-  margin-bottom: 2px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+.fav-item > .glyph { flex-shrink: 0; color: var(--text-tertiary); }
 
-.fav-meta { font-size: 0.78rem; color: var(--text-tertiary); }
-
+/* Also the delete button on custom lists (Other). */
 .fav-remove {
   background: none;
   border: none;
@@ -2140,6 +2129,18 @@ button {
 }
 
 .fav-remove:hover { color: var(--text-primary); }
+
+.fav-title {
+  font-weight: 600;
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fav-meta { font-size: 0.78rem; color: var(--text-tertiary); }
 
 .fav-empty {
   text-align: center;
@@ -2764,6 +2765,16 @@ button {
   background: var(--bg-card);
   color: var(--teal);
   box-shadow: var(--shadow-xs);
+}
+
+.seg-filter { display: flex; margin-bottom: 18px; }
+.seg-filter .seg-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+  white-space: nowrap;
+  text-align: center;
 }
 
 /* The sliding selection inside a glass control. Only elegant draws glass, so
@@ -4123,6 +4134,40 @@ button.ob-skip:hover { color: var(--teal); }
   transition: color 0.2s ease;
 }
 [data-design="elegant"] .seg-btn.active { background: none; box-shadow: none; font-weight: 600; color: var(--text-primary); }
+[data-design="elegant"] .seg-filter { display: flex; }
+[data-design="elegant"] .seg-filter .seg-btn { padding: 7px 2px; }
+
+/* Saved: one inset grouped list, Kalender tile, title over meta, chevron.
+   The hairline starts after the 44px tile (12 + 44 + 13). */
+[data-design="elegant"] .fav-list {
+  gap: 0;
+  background: var(--bg-card);
+  border-radius: 20px;
+  box-shadow: 0 1px 2px rgba(60, 40, 20, 0.06);
+  overflow: hidden;
+}
+[data-design="elegant"][data-theme="dark"] .fav-list { box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.05); }
+[data-design="elegant"] .fav-item {
+  position: relative;
+  gap: 13px;
+  padding: 11px 14px 11px 12px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+[data-design="elegant"] .fav-item + .fav-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 69px;
+  right: 0;
+  height: 0.5px;
+  background: var(--hair);
+}
+[data-design="elegant"] .fav-item:hover { background: var(--bg-card-hover); }
+[data-design="elegant"] .fav-item .fav-title { font-size: 14.5px; font-weight: 600; letter-spacing: -0.1px; margin-bottom: 1px; }
+[data-design="elegant"] .fav-item .fav-meta { font-size: 12px; color: var(--meta); }
+[data-design="elegant"] .fav-item > .glyph { color: var(--chev); }
 
 /* Back button: a round glass button with a chevron. */
 [data-design="elegant"] .back-btn {
@@ -4159,7 +4204,6 @@ button.ob-skip:hover { color: var(--teal); }
    are hidden; the ones that carried meaning hold a glyph tile instead. */
 [data-design="elegant"] .swipe-card-emoji,
 [data-design="elegant"] .result-emoji,
-[data-design="elegant"] .fav-icon,
 [data-design="elegant"] .ob-emoji { display: none; }
 
 /* ---------- QUIET ----------
@@ -4746,7 +4790,6 @@ button.ob-skip:hover { color: var(--teal); }
 [data-design="quiet"] .mode-icon,
 [data-design="quiet"] .accepted-icon,
 [data-design="quiet"] .history-icon,
-[data-design="quiet"] .fav-icon,
 [data-design="quiet"] .ob-emoji { display: none; }
 
 /* Tiles in quiet: ink glyphs on a flat card with a hairline, no porcelain. */

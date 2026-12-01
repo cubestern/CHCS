@@ -375,4 +375,8 @@ const I18N_NL = {
   'That link no longer works, so here is home instead': 'Die link werkt niet meer, dus hier is de homepagina',
   'Tonight I’m making {name}!': 'Vanavond maak ik {name}!',
   'Tonight I’m watching {name}!': 'Vanavond kijk ik {name}!',
+  // Saved: the filter and the Kalender tile labels
+  'All': 'Alles',
+  'PAGES': 'BLZ',
+  'DAYS': 'DAGEN',
 };
