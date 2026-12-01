@@ -1,0 +1,178 @@
+// CHCS UI logic check
+// Usage: node check-ui.js
+// Loads the data files, glyphs.js and app.js into one sandbox without booting
+// the app, then checks the small pure helpers the templates are built from.
+// Exits non-zero when a check fails.
+
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const assert = require('assert');
+
+const FILES = [
+  'data/i18n.js', 'data/meals.js', 'data/movies.js', 'data/travel.js',
+  'data/playlists.js', 'data/books.js', 'glyphs.js', 'app.js',
+];
+
+// Only what app.js reads at its top level. The app itself is never constructed.
+const ctx = vm.createContext({
+  localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+  navigator: { language: 'en' },
+  console,
+});
+
+for (const file of FILES) {
+  let code = fs.readFileSync(path.join(__dirname, file), 'utf8');
+  if (file === 'app.js') code = code.replace(/^const app = new CHCSApp\(\);\s*$/m, '');
+  vm.runInContext(code, ctx, { filename: file });
+}
+
+// Evaluates an expression in the sandbox. Objects and arrays come back as plain
+// copies, because values from another realm never deep-equal local literals.
+function get(expr) {
+  const v = vm.runInContext(expr, ctx);
+  return v !== null && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v;
+}
+
+const failures = [];
+function check(name, fn) {
+  try { fn(); } catch (e) { failures.push(`${name}\n    ${String(e.message).split('\n').join('\n    ')}`); }
+}
+
+// ── Glyphs ────────────────────────────────────────────────
+check('glyph: unknown name gives empty string', () => assert.strictEqual(get(`glyph('nope')`), ''));
+check('glyph: wraps a known body', () => {
+  get(`GLYPHS.__probe = '<path d="M0 0h24"/>'`);
+  const s = get(`glyph('__probe', 16, 'x')`);
+  assert.ok(s.startsWith('<svg class="glyph x"'));
+  assert.ok(s.includes('viewBox="0 0 24 24"') && s.includes('aria-hidden="true"'));
+  assert.ok(s.includes('width="16" height="16"') && s.includes('<path d="M0 0h24"/>'));
+  assert.ok(!get(`glyph('__probe')`).includes('width='));
+  get(`delete GLYPHS.__probe`);
+});
+
+const REQUIRED_GLYPHS = [
+  // categories (keys equal the CATEGORIES ids)
+  'food', 'movies', 'music', 'books', 'travel', 'other',
+  // moods
+  'food-lazy', 'food-normal', 'food-adventurous', 'food-light', 'food-meaty',
+  'movies-chill', 'movies-intense', 'movies-think', 'movies-laugh', 'movies-short',
+  'music-chill', 'music-energy', 'music-focus', 'music-melancholy',
+  'books-gripping', 'books-funny', 'books-fantasy', 'books-moving', 'books-non-fiction',
+  'travel-culture', 'travel-adventure', 'travel-unwind', 'travel-romance', 'travel-cozy',
+  // states
+  'calendar', 'people',
+  // navigation
+  'home', 'search', 'heart', 'heart-fill', 'person', 'sun', 'moon', 'chevron-left', 'chevron-right',
+  // utility
+  'close', 'check', 'copy', 'share', 'refresh', 'edit', 'phone', 'info', 'code', 'mail',
+  'external', 'plus', 'arrow-right', 'clock',
+];
+check('glyphs: full set present and non-empty', () => {
+  const missing = REQUIRED_GLYPHS.filter(k => !get(`(GLYPHS[${JSON.stringify(k)}] || '').trim()`));
+  assert.deepStrictEqual(missing, []);
+});
+
+// ── Icons in the templates ────────────────────────────────
+const appSrc = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
+const htmlSrc = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+check('icons: no inline <svg> left in app.js or index.html', () => {
+  assert.strictEqual((appSrc.match(/<svg/g) || []).length, 0);
+  assert.strictEqual((htmlSrc.match(/<svg/g) || []).length, 0);
+});
+check('icons: every referenced glyph exists', () => {
+  const names = [...appSrc.matchAll(/glyph\('([^']+)'/g), ...htmlSrc.matchAll(/data-glyph="([^"]+)"/g)].map(m => m[1]);
+  assert.deepStrictEqual(names.filter(n => !get(`!!GLYPHS[${JSON.stringify(n)}]`)), []);
+});
+
+// ── Materials ─────────────────────────────────────────────
+check('tile: markup', () => {
+  assert.ok(get(`CHCSApp.tile('movies', 'movies-think')`).startsWith('<span class="tile" data-cat="movies"><svg'));
+  assert.ok(get(`CHCSApp.tile('food', 'food', 'lg')`).startsWith('<span class="tile tile-lg" data-cat="food">'));
+});
+check('FAV_CATEGORY maps favourite types to categories', () => {
+  assert.deepStrictEqual(get('FAV_CATEGORY'), { food: 'food', movie: 'movies', book: 'books', travel: 'travel' });
+});
+
+// ── Moods ─────────────────────────────────────────────────
+const EXPECTED_MOODS = {
+  food: ['lazy', 'normal', 'adventurous', 'light', 'meaty'],
+  movies: ['chill', 'intense', 'think', 'laugh', 'short'],
+  music: ['chill', 'energy', 'focus', 'melancholy'],
+  books: ['gripping', 'funny', 'fantasy', 'moving', 'non-fiction'],
+  travel: ['culture', 'adventure', 'unwind', 'romance', 'cozy'],
+};
+check('moods: keys and glyphs', () => {
+  for (const [cat, keys] of Object.entries(EXPECTED_MOODS)) {
+    const opts = get(`MOOD_OPTIONS[${JSON.stringify(cat)}]`);
+    assert.deepStrictEqual(opts.map(o => o.key), keys);
+    for (const o of opts) { assert.strictEqual(o.glyph, `${cat}-${o.key}`); assert.ok(get(`!!GLYPHS[${JSON.stringify(o.glyph)}]`)); }
+  }
+});
+
+// ── Swipe cards ───────────────────────────────────────────
+check('deck title', () => {
+  assert.strictEqual(get(`CHCSApp.deckTitle('food', 'lazy')`), 'Food <span class="deck-mood">· Lazy</span>');
+  assert.strictEqual(get(`CHCSApp.deckTitle('food', 'surprise')`), 'Food');
+  assert.strictEqual(get(`CHCSApp.deckTitle('movies', null)`), 'Movies');
+  assert.ok(get(`CHCSApp.deckTitle('movies', 'short')`).includes('· Under 2 hours'));
+});
+check('slab', () => {
+  const s = get(`CHCSApp.slab('food', ['Mediterranean', '15 min'])`);
+  assert.ok(s.startsWith('<div class="card-slab" data-cat="food"><span class="tile" data-cat="food">'));
+  assert.ok(s.endsWith('<span class="slab-facts">Mediterranean<br>15 min</span></div>'));
+});
+
+// ── Saved ─────────────────────────────────────────────────
+check('factFor', () => {
+  const f = (type, item) => get(`CHCSApp.factFor(${JSON.stringify(type)}, ${JSON.stringify(item)})`);
+  assert.deepStrictEqual(f('food', { prepTime: 15 }), { label: 'MIN', value: '15', long: false });
+  assert.deepStrictEqual(f('movie', { runtime: 128 }), { label: 'MIN', value: '128', long: false });
+  assert.deepStrictEqual(f('book', { pages: 422 }), { label: 'PAGES', value: '422', long: false });
+  assert.deepStrictEqual(f('travel', { duration: '3–5 days' }), { label: 'DAYS', value: '3–5', long: true });
+  assert.deepStrictEqual(f('travel', { duration: '10–14 days' }), { label: 'DAYS', value: '10–14', long: true });
+  assert.deepStrictEqual(f('travel', { duration: '1 day' }), { label: 'DAYS', value: '1', long: false });
+  assert.deepStrictEqual(f('travel', { duration: 'weekend' }), { label: 'DAYS', value: '2', long: false });
+  assert.strictEqual(f('travel', { duration: '2 weeks' }), null);
+  assert.strictEqual(f('movie', {}), null);
+});
+check('factFor: every travel duration in the data parses', () => {
+  const bad = get(`TRAVEL.filter(x => !CHCSApp.factFor('travel', x)).map(x => x.id + ' ' + x.duration)`);
+  assert.deepStrictEqual(bad, []);
+});
+check('factTileHTML falls back to the glyph tile', () => {
+  assert.ok(get(`CHCSApp.factTileHTML('travel', { duration: '2 weeks' })`).startsWith('<span class="tile" data-cat="travel">'));
+  assert.strictEqual(get(`CHCSApp.factTileHTML('book', { pages: 307 })`), '<span class="fact-tile" data-cat="books"><i>PAGES</i><b>307</b></span>');
+});
+check('savedSegments and resolveSegment', () => {
+  assert.deepStrictEqual(get(`CHCSApp.savedSegments(['book','food','book'])`), ['all','food','book']);
+  assert.deepStrictEqual(get(`CHCSApp.savedSegments(['travel','movie','food','book'])`), ['all','food','movie','book','travel']);
+  assert.deepStrictEqual(get(`CHCSApp.savedSegments(['movie','movie'])`), []);
+  assert.deepStrictEqual(get(`CHCSApp.savedSegments([])`), []);
+  assert.strictEqual(get(`CHCSApp.resolveSegment('book', ['all','food','book'])`), 'book');
+  assert.strictEqual(get(`CHCSApp.resolveSegment('book', ['all','food','movie'])`), 'all');
+  assert.strictEqual(get(`CHCSApp.resolveSegment('book', [])`), 'all');
+});
+check('_savedItems skips unknown and inherited types', () => {
+  // A hand-edited store or a crafted sync code can carry any key; Saved must
+  // still paint the valid ones instead of throwing.
+  const keys = ['constructor:x', 'toString:y', 'nope:z', 'food:meal-001', 'book:book-999999'];
+  const r = get(`CHCSApp.prototype._savedItems.call({ favorites: new Set(${JSON.stringify(keys)}) }).map(f => f.type + ':' + f.item.id)`);
+  assert.deepStrictEqual(r, ['food:meal-001']);
+});
+
+// ── Account ───────────────────────────────────────────────
+check('avatarHTML: initial, or the person glyph without a name', () => {
+  assert.strictEqual(get(`CHCSApp.avatarHTML('steven')`), 'S');
+  assert.strictEqual(get(`CHCSApp.avatarHTML('<b')`), '&lt;');
+  assert.ok(get(`CHCSApp.avatarHTML('')`).startsWith('<svg class="glyph"'));
+  assert.ok(get(`CHCSApp.avatarHTML(null)`).startsWith('<svg class="glyph"'));
+});
+
+// ── Report ────────────────────────────────────────────────
+if (failures.length) {
+  console.log(`${failures.length} UI check(s) failed:\n`);
+  for (const f of failures) console.log(`  ✗ ${f}`);
+  process.exit(1);
+}
+console.log('All UI checks passed.');

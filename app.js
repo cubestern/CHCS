@@ -6,12 +6,12 @@
 
 // ========== CATEGORY CONFIG ==========
 const CATEGORIES = {
-  food:   { id: 'food',   name: 'Food',   question: 'What should I eat?',      desc: 'Tonight or plan your whole week',    icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>`, color: '#FF6B35', cssClass: 'cat-food',   active: true },
-  movies: { id: 'movies', name: 'Movies', question: 'What should I watch?',    desc: 'Spin for a random movie pick',        icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/><line x1="17" y1="17" x2="22" y2="17"/></svg>`, color: '#E53935', cssClass: 'cat-movies', active: true },
-  music:  { id: 'music',  name: 'Music',  question: 'What should I listen to?', desc: 'Curated playlists for every mood',     icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`, color: '#1DB954', cssClass: 'cat-music',  active: true },
-  books:  { id: 'books',  name: 'Books',  question: 'What should I read?',      desc: 'Random book recommendations',         icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`, color: '#2196F3', cssClass: 'cat-books',  active: true },
-  travel: { id: 'travel', name: 'Travel', question: 'Where should I go?',       desc: 'Random destinations worldwide',       icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`, color: '#00BCD4', cssClass: 'cat-travel', active: true },
-  other:  { id: 'other',  name: 'Other',  question: 'Help me choose',           desc: 'Custom options to randomize',         icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>`, color: '#9C27B0', cssClass: 'cat-other',  active: true }
+  food:   { id: 'food',   name: 'Food',   question: 'What should I eat?',      desc: 'Tonight or plan your whole week',    icon: glyph('food', 22), color: '#FF6B35', cssClass: 'cat-food',   active: true },
+  movies: { id: 'movies', name: 'Movies', question: 'What should I watch?',    desc: 'Spin for a random movie pick',        icon: glyph('movies', 22), color: '#E53935', cssClass: 'cat-movies', active: true },
+  music:  { id: 'music',  name: 'Music',  question: 'What should I listen to?', desc: 'Curated playlists for every mood',     icon: glyph('music', 22), color: '#1DB954', cssClass: 'cat-music',  active: true },
+  books:  { id: 'books',  name: 'Books',  question: 'What should I read?',      desc: 'Random book recommendations',         icon: glyph('books', 22), color: '#2196F3', cssClass: 'cat-books',  active: true },
+  travel: { id: 'travel', name: 'Travel', question: 'Where should I go?',       desc: 'Random destinations worldwide',       icon: glyph('travel', 22), color: '#00BCD4', cssClass: 'cat-travel', active: true },
+  other:  { id: 'other',  name: 'Other',  question: 'Help me choose',           desc: 'Custom options to randomize',         icon: glyph('other', 22), color: '#9C27B0', cssClass: 'cat-other',  active: true }
 };
 
 const FREE_SWIPE_LIMIT = 25; // "Nah, next" swipes per day for free users; accepting is always free
@@ -43,9 +43,50 @@ function tf(s, vars) {
 
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 const DESIGNS = ['elegant', 'quiet'];
+// Favourites are stored as `${type}:${id}` with singular types; this maps each
+// type to the category whose colour and glyph it borrows.
+const FAV_CATEGORY = { food: 'food', movie: 'movies', book: 'books', travel: 'travel' };
+// Mood choices per category, in screen order. Each glyph is `${category}-${key}`
+// in GLYPHS. (MOODS is taken: it is the set of movie moods in the data.)
+const MOOD_OPTIONS = {
+  food: [
+    { key: 'lazy',        glyph: 'food-lazy',        label: 'Lazy', desc: 'Quick & easy meals' },
+    { key: 'normal',      glyph: 'food-normal',      label: 'Normal', desc: 'Easy to medium effort' },
+    { key: 'adventurous', glyph: 'food-adventurous', label: 'Adventurous', desc: 'Bring on the challenge' },
+    { key: 'light',       glyph: 'food-light',       label: 'Light', desc: 'Veggie, fish & vegan' },
+    { key: 'meaty',       glyph: 'food-meaty',       label: 'Meaty', desc: 'Carnivore mode' },
+  ],
+  movies: [
+    { key: 'chill',   glyph: 'movies-chill',   label: 'Chill', desc: 'Light & easy vibes' },
+    { key: 'intense', glyph: 'movies-intense', label: 'Intense', desc: 'Edge of your seat' },
+    { key: 'think',   glyph: 'movies-think',   label: 'Make me think', desc: 'Thought-provoking' },
+    { key: 'laugh',   glyph: 'movies-laugh',   label: 'Make me laugh', desc: 'Comedy & fun' },
+    { key: 'short',   glyph: 'movies-short',   label: 'Under 2 hours', desc: 'Quick watch' },
+  ],
+  music: [
+    { key: 'chill',      glyph: 'music-chill',      label: 'Chill', desc: 'Relaxed & mellow' },
+    { key: 'energy',     glyph: 'music-energy',     label: 'Energy', desc: 'High-octane & pumping' },
+    { key: 'focus',      glyph: 'music-focus',      label: 'Focus', desc: 'Concentration mode' },
+    { key: 'melancholy', glyph: 'music-melancholy', label: 'Melancholy', desc: 'Feels & introspection' },
+  ],
+  books: [
+    { key: 'gripping',    glyph: 'books-gripping',    label: 'Gripping', desc: 'Thriller, crime & horror' },
+    { key: 'funny',       glyph: 'books-funny',       label: 'Funny', desc: 'Humour & satire' },
+    { key: 'fantasy',     glyph: 'books-fantasy',     label: 'Fantasy', desc: 'Fantasy & sci-fi' },
+    { key: 'moving',      glyph: 'books-moving',      label: 'Moving', desc: 'Literary & heartfelt' },
+    { key: 'non-fiction', glyph: 'books-non-fiction', label: 'Non-fiction', desc: 'Ideas & memoir' },
+  ],
+  travel: [
+    { key: 'culture',   glyph: 'travel-culture',   label: 'Culture', desc: 'History, cities & art' },
+    { key: 'adventure', glyph: 'travel-adventure', label: 'Adventure', desc: 'Hiking, wild & roads' },
+    { key: 'unwind',    glyph: 'travel-unwind',    label: 'Unwind', desc: 'Beach, nature & chill' },
+    { key: 'romance',   glyph: 'travel-romance',   label: 'Romance', desc: 'Dreamy & beautiful' },
+    { key: 'cozy',      glyph: 'travel-cozy',      label: 'Cozy', desc: 'Gezellig & close to home' },
+  ],
+};
 
 // Emoji, including skin-tone modifiers, ZWJ sequences, keycaps and flags.
-// The quiet design strips these; see CHCSApp.stripEmoji.
+// Every design strips these at paint time; see CHCSApp.stripEmoji.
 const EMOJI_PART = '\\p{Extended_Pictographic}(?:\\p{Emoji_Modifier}|\\uFE0F|\\u20E3)*';
 const EMOJI_RE = new RegExp(`\\p{RI}\\p{RI}|${EMOJI_PART}(?:\\u200D${EMOJI_PART})*`, 'gu');
 // Monochrome glyphs that read as typography rather than emoji, so they stay:
@@ -92,16 +133,20 @@ class CHCSApp {
     this.currentBook = null;
     this.selectedBookMood = null;
     this.usedBookIds = new Set();
+    this.savedFilter = 'all';
     this.isSpinning = false;
     this.checkedItems = new Set(JSON.parse(localStorage.getItem('chcs_checked') || '[]'));
     document.documentElement.setAttribute('data-theme', this.theme);
     document.documentElement.setAttribute('data-design', this.design);
     localStorage.setItem('chcs_design', this.design);
+    this._hydrateGlyphs();
     this._applyStaticLang();
     // Chrome fires this when the app qualifies for installation; holding on to
     // it lets the hint offer a real install button instead of instructions.
     window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); this._installPrompt = e; });
     window.addEventListener('popstate', () => this._routeFromLocation());
+    window.addEventListener('resize', () => this._placeLenses());
+    if (document.fonts) document.fonts.ready.then(() => this._placeLenses());
 
     const deepLink = location.pathname !== '/';
     // A buyer coming back from Stripe lands on /?plus=<session id>; that takes
@@ -124,6 +169,15 @@ class CHCSApp {
     localStorage.setItem('chcs_lang', lang);
     this._applyStaticLang();
     this.renderAccount();
+    this._placeLenses();
+  }
+
+  // Fills [data-glyph] placeholders in the static shell (the bottom bar) with
+  // their inline SVG, so index.html carries no icon markup of its own.
+  _hydrateGlyphs(root = document) {
+    root.querySelectorAll('[data-glyph]').forEach(el => {
+      el.innerHTML = glyph(el.dataset.glyph, Number(el.dataset.size) || 0);
+    });
   }
 
   // Translates the static shell (nav labels, <html lang>) outside #mainContent.
@@ -131,9 +185,69 @@ class CHCSApp {
     document.documentElement.setAttribute('lang', LANG);
     const nav = { 'nav-home': 'Home', 'nav-search': 'Search', 'nav-favorites': 'Saved', 'nav-account': 'Account' };
     Object.entries(nav).forEach(([id, label]) => {
-      const el = document.querySelector(`#${id} span`);
+      const el = document.querySelector(`#${id} .nav-label`);
       if (el) el.textContent = t(label);
     });
+  }
+
+  // A porcelain glyph tile in its category colour; size 'lg' is the 64px one.
+  static tile(cat, glyphName, size) {
+    return `<span class="tile${size === 'lg' ? ' tile-lg' : ''}" data-cat="${cat}">${glyph(glyphName)}</span>`;
+  }
+
+  // The tinted band across the top of a swipe or result card: the category
+  // tile on the left, the card's facts stacked on the right.
+  static slab(cat, facts) {
+    return `<div class="card-slab" data-cat="${cat}">${CHCSApp.tile(cat, cat)}<span class="slab-facts">${facts.join('<br>')}</span></div>`;
+  }
+
+  // "Food · Lazy" over a swipe deck; just "Food" for Surprise me or no mood.
+  static deckTitle(cat, moodKey) {
+    const opt = (MOOD_OPTIONS[cat] || []).find(o => o.key === moodKey);
+    return t(CATEGORIES[cat].name) + (opt ? ` <span class="deck-mood">· ${t(opt.label)}</span>` : '');
+  }
+
+  // The Kalender fact for a saved item: a small label over one number.
+  // Travel durations read "3–5 days", "1 day" or "weekend"; any other form
+  // has no fact, and its row falls back to the category tile.
+  static factFor(type, item) {
+    const num = v => (Number.isFinite(v) ? String(v) : null);
+    let label, value;
+    if (type === 'food') { label = 'MIN'; value = num(item.prepTime); }
+    else if (type === 'movie') { label = 'MIN'; value = num(item.runtime); }
+    else if (type === 'book') { label = 'PAGES'; value = num(item.pages); }
+    else if (type === 'travel') {
+      label = 'DAYS';
+      const d = String(item.duration || '').trim();
+      const m = d.match(/^(\d+(?:–\d+)?) days?$/);
+      value = d === 'weekend' ? '2' : m ? m[1] : null;
+    } else return null;
+    return value ? { label, value, long: value.includes('–') } : null;
+  }
+
+  static factTileHTML(type, item) {
+    const cat = FAV_CATEGORY[type];
+    const f = CHCSApp.factFor(type, item);
+    if (!f) return CHCSApp.tile(cat, cat);
+    return `<span class="fact-tile" data-cat="${cat}"><i>${t(f.label)}</i><b${f.long ? ' class="long"' : ''}>${f.value}</b></span>`;
+  }
+
+  // The Account avatar: the name's initial, or the person glyph while there is
+  // no name (an emoji here would be stripped and leave an empty circle).
+  static avatarHTML(name) {
+    return name ? CHCSApp.prototype._esc(String(name)[0].toUpperCase()) : glyph('person', 26);
+  }
+
+  // Saved's filter: 'all' plus each saved type in a fixed order, or nothing
+  // at all when everything saved is of one type.
+  static savedSegments(types) {
+    const present = ['food', 'movie', 'book', 'travel'].filter(x => types.includes(x));
+    return present.length < 2 ? [] : ['all', ...present];
+  }
+
+  // A filter whose category has emptied out falls back to All.
+  static resolveSegment(selected, segments) {
+    return segments.includes(selected) ? selected : 'all';
   }
 
   // 'classic' was retired; anyone still on it lands back on the default.
@@ -163,12 +277,13 @@ class CHCSApp {
   _paintInto(el, html) {
     if (!el) return el;
     el.innerHTML = html;
-    if (this.design === 'quiet') CHCSApp.stripEmoji(el);
+    CHCSApp.stripEmoji(el);
+    this._placeLenses(el);
     return el;
   }
 
   // Every view paints through here instead of touching #mainContent directly,
-  // which gives the quiet design a single place to strip emoji from all of them.
+  // which gives every design a single place to strip emoji and seat the lenses.
   get _screen() {
     const app = this;
     return {
@@ -316,16 +431,22 @@ class CHCSApp {
           <h1 class="home-greeting-title">${t('What are we <em>deciding</em> today?')}</h1>
         </div>
         <div class="hero-card">
-          <span class="hero-label">${t(daily.label)}</span>
-          <h2 class="hero-title">${daily.title}</h2>
-          <p class="hero-desc">${daily.desc}</p>
-          <button class="hero-btn" onclick="${daily.open}">${t('Show me')} &rarr;</button>
-          <p class="hero-daily-note">${t('A new pick every day')}</p>
+          <div class="hero-top">
+            <span class="hero-label">${t(daily.label)}</span>
+            <h2 class="hero-title">${daily.title}</h2>
+          </div>
+          <div class="hero-body">
+            <p class="hero-desc">${daily.desc}</p>
+            <div class="hero-row">
+              <button class="hero-btn" onclick="${daily.open}">${t('Show me')} &rarr;</button>
+              <p class="hero-daily-note">${t('A new pick every day')}</p>
+            </div>
+          </div>
         </div>
         <h3 class="section-title">${t('Browse')}</h3>
         <div class="category-grid stagger-in">
           ${Object.values(CATEGORIES).map(c => `
-            <div class="category-card ${c.cssClass}${c.active ? '' : ' coming-soon'}"
+            <div class="category-card ${c.cssClass}${c.active ? '' : ' coming-soon'}" data-cat="${c.id}"
                  ${c.active ? `onclick="app.${showFnFor[c.id]}()"` : ''}>
               <div class="category-icon">${c.icon}</div>
               <h4>${t(c.name)}</h4>
@@ -334,15 +455,15 @@ class CHCSApp {
             </div>
           `).join('')}
         </div>
-        <div class="duo-banner" onclick="app.showDuo()">
+        <div class="duo-banner" data-cat="other" onclick="app.showDuo()">
           <div class="duo-banner-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            ${glyph('people', 20)}
           </div>
           <div class="duo-banner-text">
             <h4>${t('Duo mode')}</h4>
             <p>${t("Can't agree either? Swipe together, first match wins.")}</p>
           </div>
-          <svg class="mode-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          ${glyph('chevron-right', 16, 'mode-arrow')}
         </div>
         ${this._installHintHTML()}
         <p class="home-footer-hint">${t('New features and suggestions added weekly.')}</p>
@@ -536,33 +657,27 @@ class CHCSApp {
 
   _renderFoodMoodScreen() {
     this._go('/food', t('Food'));
-    const moods = [
-      { key: 'lazy',        emoji: '😴', label: 'Lazy',        desc: 'Quick & easy meals' },
-      { key: 'normal',      emoji: '🙂', label: 'Normal',      desc: 'Easy to medium effort' },
-      { key: 'adventurous', emoji: '👨‍🍳', label: 'Adventurous', desc: 'Bring on the challenge' },
-      { key: 'light',       emoji: '🌱', label: 'Light',       desc: 'Veggie, fish & vegan' },
-      { key: 'meaty',       emoji: '🍖', label: 'Meaty',       desc: 'Carnivore mode' },
-    ];
+    const moods = MOOD_OPTIONS.food;
     const last = this.selectedFoodMood;
     this._screen.innerHTML = `
       <section class="view" style="animation:fadeInUp .3s ease">
         ${this._backBtn('app.renderHome()')}
-        <div class="mood-screen">
+        <div class="mood-screen" data-cat="food">
           <div class="mood-header">
-            <span class="mood-header-icon">🍽️</span>
+            <span class="mood-header-icon">${CHCSApp.tile('food', 'food', 'lg')}</span>
             <h2>${t('How are you feeling?')}</h2>
             <p>${t("Pick a vibe and we'll find something to eat")}</p>
           </div>
           <div class="mood-grid stagger-in">
             ${moods.map(m => `
               <button class="mood-pill${last===m.key?' active':''}" onclick="app.selectFoodMood('${m.key}')">
-                <span class="mood-pill-emoji">${m.emoji}</span>
+                <span class="mood-pill-emoji">${CHCSApp.tile('food', m.glyph)}</span>
                 <span class="mood-pill-label">${t(m.label)}</span>
                 <span class="mood-pill-desc">${t(m.desc)}</span>
               </button>`).join('')}
           </div>
           <button class="mood-surprise" onclick="app.selectFoodMood('surprise')">
-            <span class="mood-pill-emoji">🎲</span>
+            <span class="mood-pill-emoji">${CHCSApp.tile('food', 'other')}</span>
             <span class="mood-pill-label">${t('Surprise me')}</span>
           </button>
         </div>
@@ -582,12 +697,12 @@ class CHCSApp {
           <div class="mode-card" onclick="app.startTonight()">
             <div class="mode-icon">🍽️</div>
             <div class="mode-text"><h4>Tonight</h4><p>One meal suggestion</p></div>
-            <svg class="mode-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            ${glyph('chevron-right', 16, 'mode-arrow')}
           </div>
           <div class="mode-card" onclick="app.startWeek()">
             <div class="mode-icon">📅</div>
             <div class="mode-text"><h4>This Week</h4><p>Plan 5 weekday dinners</p></div>
-            <svg class="mode-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            ${glyph('chevron-right', 16, 'mode-arrow')}
           </div>
         </div>
       </section>`;
@@ -660,7 +775,7 @@ class CHCSApp {
     const effortDots = m.effort === 'easy' ? '○' : m.effort === 'medium' ? '○○' : '○○○';
     this._screen.innerHTML = `
       <section class="view" style="animation:fadeInUp .3s ease">
-        ${this._backBtn('app.showFood()')}
+        ${this._deckBar('app.showFood()', 'food', this.selectedFoodMood)}
         ${isWeek ? `
           <div class="week-progress">
             <div class="week-progress-label">${t(WEEKDAYS[this.weekDay])} <span class="week-progress-count">${this.weekDay+1}/5</span></div>
@@ -675,26 +790,27 @@ class CHCSApp {
         </div>
         <div class="card-actions">
           <button class="action-btn action-reject" onclick="app.rejectMeal()">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            ${glyph('close', 18)}
             ${t('Nah, next')}
           </button>
           <button class="action-btn action-accept" onclick="app.acceptMeal()">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            ${glyph('check', 18)}
             ${isWeek ? t("Let's eat this") : t('This one!')}
           </button>
         </div>
-        ${!isWeek ? `<button class="plan-week-btn" onclick="app.startWeek()">📅 ${t('Plan this mood for the week: 5 dinners')}</button>` : ''}
+        ${!isWeek ? `<button class="plan-week-btn" onclick="app.startWeek()">${t('Plan this mood for the week: 5 dinners')}<span class="plan-week-chev">${glyph('chevron-right', 13)}</span></button>` : ''}
         ${this._swipesLeftHint()}
       </section>`;
     this._initSwipe(document.getElementById('swipeCard'), () => this.acceptMeal(), () => this.rejectMeal());
   }
 
   _swipeMealInner(m) {
+    const facts = [m.cuisine, `${m.prepTime} min`];
     const effortDots = m.effort === 'easy' ? '○' : m.effort === 'medium' ? '○○' : '○○○';
     return `
-      <div class="swipe-card-emoji">${DIETARY_EMOJI[m.dietary] === '🐟' ? '🐟' : DIETARY_EMOJI[m.dietary] === '🌱' ? '🥗' : '🍽️'}</div>
+      ${CHCSApp.slab('food', facts)}
       <h3 class="swipe-card-title">${m.name}</h3>
-      <div class="swipe-card-meta">${m.cuisine} · ${m.prepTime} min</div>
+      <div class="swipe-card-meta">${facts.join(' · ')}</div>
       <div class="swipe-card-effort"><span class="effort-dots">${effortDots}</span> ${t(m.effort)}</div>
       <p class="swipe-card-desc">"${m.description}"</p>
       <div class="swipe-card-badge">${DIETARY_EMOJI[m.dietary]} ${t(m.dietary)}</div>`;
@@ -726,15 +842,16 @@ class CHCSApp {
 
   _renderFoodResult(m) {
     this._go('/meal/' + m.id, m.name);
+    const facts = [m.cuisine, `${m.prepTime} min`];
     const effortLabel = t(m.effort === 'easy' ? 'Easy' : m.effort === 'medium' ? 'Medium' : 'Involved');
     this._screen.innerHTML = `
       <section class="view" style="animation:fadeInUp .3s ease">
         ${this._backBtn('app.renderHome()')}
         <div class="result-card result-food">
+          ${CHCSApp.slab('food', facts)}
           <p class="result-label">${t("Tonight we're making")}</p>
           <h2 class="result-title">${m.name}</h2>
-          <div class="result-emoji">${DIETARY_EMOJI[m.dietary] === '🐟' ? '🐟' : DIETARY_EMOJI[m.dietary] === '🌱' ? '🥗' : '🍽️'}</div>
-          <div class="result-meta">${m.cuisine} · ${m.prepTime} min</div>
+          <div class="result-meta result-meta-slab">${facts.join(' · ')}</div>
           <div class="result-meta">${effortLabel} · ${t(m.dietary)}</div>
           <div class="result-divider"></div>
           <div class="result-ingredients">
@@ -748,13 +865,13 @@ class CHCSApp {
         <div class="result-actions">
           ${this._favBtn('food', m.id)}
           <button class="result-action-btn" onclick="app.copyIngredients()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg> ${t('Copy list')}
+            ${glyph('copy')} ${t('Copy list')}
           </button>
           <button class="result-action-btn" onclick="app.shareResult('food')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg> ${t('Share')}
+            ${glyph('share')} ${t('Share')}
           </button>
           <button class="result-action-btn" onclick="app.startTonight()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.95"/></svg> ${t('Pick again')}
+            ${glyph('refresh')} ${t('Pick again')}
           </button>
         </div>
       </section>`;
@@ -765,7 +882,7 @@ class CHCSApp {
     return `<div class="meal-card">
       <div class="meal-card-header"><span class="meal-cuisine">${m.cuisine}</span><span class="meal-effort effort-${m.effort}">${EFFORT_EMOJI[m.effort]} ${m.effort}</span></div>
       <h3 class="meal-name">${m.name}</h3><p class="meal-desc">${m.description}</p>
-      <div class="meal-meta"><span class="meal-meta-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> ${m.prepTime} min</span><span class="meal-meta-item">${DIETARY_EMOJI[m.dietary]} ${m.dietary}</span></div>
+      <div class="meal-meta"><span class="meal-meta-item">${glyph('clock', 14)} ${m.prepTime} min</span><span class="meal-meta-item">${DIETARY_EMOJI[m.dietary]} ${m.dietary}</span></div>
       <div class="meal-ingredients"><h5>${t('Shopping list')}</h5><div class="ingredient-tags">${m.ingredients.map(i=>`<span class="ingredient-tag">${i}</span>`).join('')}</div></div>
     </div>`;
   }
@@ -779,7 +896,7 @@ class CHCSApp {
     this._screen.innerHTML = `
       <section class="view" style="animation:fadeInUp .4s ease">
         ${this._backBtn('app.showFood()')}
-        <div class="accepted-state"><div class="accepted-icon">📅</div><h2>${t('Your week is set!')}</h2></div>
+        <div class="accepted-state"><div class="accepted-icon">${CHCSApp.tile('food', 'calendar', 'lg')}</div><h2>${t('Your week is set!')}</h2></div>
         <div class="week-plan-list">
           ${this.weekPlan.map(e => `
             <div class="week-plan-item">
@@ -824,33 +941,27 @@ class CHCSApp {
 
   _renderMovieMoodScreen() {
     this._go('/movies', t('Movies'));
-    const moods = [
-      { key: 'chill',   emoji: '😌', label: 'Chill',          desc: 'Light & easy vibes' },
-      { key: 'intense', emoji: '🔥', label: 'Intense',        desc: 'Edge of your seat' },
-      { key: 'think',   emoji: '🧠', label: 'Make me think',  desc: 'Thought-provoking' },
-      { key: 'laugh',   emoji: '😂', label: 'Make me laugh',  desc: 'Comedy & fun' },
-      { key: 'short',   emoji: '⏱️', label: 'Under 2 hours',  desc: 'Quick watch' },
-    ];
+    const moods = MOOD_OPTIONS.movies;
     const last = this.selectedMovieMood;
     this._screen.innerHTML = `
       <section class="view" style="animation:fadeInUp .3s ease">
         ${this._backBtn('app.renderHome()')}
-        <div class="mood-screen">
+        <div class="mood-screen" data-cat="movies">
           <div class="mood-header">
-            <span class="mood-header-icon">🎬</span>
+            <span class="mood-header-icon">${CHCSApp.tile('movies', 'movies', 'lg')}</span>
             <h2>${t("What's the vibe?")}</h2>
             <p>${t("Pick a mood and we'll find something to watch")}</p>
           </div>
           <div class="mood-grid stagger-in">
             ${moods.map(m => `
               <button class="mood-pill${last===m.key?' active':''}" onclick="app.selectMovieMood('${m.key}')">
-                <span class="mood-pill-emoji">${m.emoji}</span>
+                <span class="mood-pill-emoji">${CHCSApp.tile('movies', m.glyph)}</span>
                 <span class="mood-pill-label">${t(m.label)}</span>
                 <span class="mood-pill-desc">${t(m.desc)}</span>
               </button>`).join('')}
           </div>
           <button class="mood-surprise" onclick="app.selectMovieMood('surprise')">
-            <span class="mood-pill-emoji">🎲</span>
+            <span class="mood-pill-emoji">${CHCSApp.tile('movies', 'other')}</span>
             <span class="mood-pill-label">${t('Surprise me')}</span>
           </button>
         </div>
@@ -863,7 +974,7 @@ class CHCSApp {
     const next = this.pickMovie();
     this._screen.innerHTML = `
       <section class="view" style="animation:fadeInUp .3s ease">
-        ${this._backBtn('app.showMovies()')}
+        ${this._deckBar('app.showMovies()', 'movies', this.selectedMovieMood)}
         <div class="swipe-stack">
           ${next ? `<div class="swipe-card swipe-card-behind">${this._swipeMovieInner(next)}</div>` : ''}
           <div class="swipe-card swipe-card-front" id="swipeCard">
@@ -873,11 +984,11 @@ class CHCSApp {
         </div>
         <div class="card-actions">
           <button class="action-btn action-reject" onclick="app.rejectMovie()">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            ${glyph('close', 18)}
             ${t('Nah, next')}
           </button>
           <button class="action-btn action-accept" onclick="app.acceptMovie()">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            ${glyph('check', 18)}
             ${t('This one!')}
           </button>
         </div>
@@ -887,10 +998,11 @@ class CHCSApp {
   }
 
   _swipeMovieInner(m) {
+    const facts = [m.year, m.genre, `${m.runtime} min`];
     return `
-      <div class="swipe-card-emoji">🎬</div>
+      ${CHCSApp.slab('movies', facts)}
       <h3 class="swipe-card-title">${m.title}</h3>
-      <div class="swipe-card-meta">${m.year} · ${m.genre} · ${m.runtime} min</div>
+      <div class="swipe-card-meta">${facts.join(' · ')}</div>
       <p class="swipe-card-desc">"${m.pitch}"</p>
       <div class="swipe-card-badge">${MOOD_EMOJI[m.mood]} ${t(MOOD_LABELS[m.mood])}</div>
       <div class="swipe-card-streaming">${m.streaming.map(s=>`<span class="streaming-badge">${this._sIcon(s)} ${s}</span>`).join('')}</div>`;
@@ -921,14 +1033,15 @@ class CHCSApp {
 
   _renderMovieResult(m) {
     this._go('/movie/' + m.id, m.title);
+    const facts = [m.year, m.genre, `${m.runtime} min`];
     this._screen.innerHTML = `
       <section class="view" style="animation:fadeInUp .3s ease">
         ${this._backBtn('app.renderHome()')}
         <div class="result-card result-movie">
+          ${CHCSApp.slab('movies', facts)}
           <p class="result-label">${t("Tonight we're watching")}</p>
           <h2 class="result-title">${m.title}</h2>
-          <div class="result-emoji">🎬</div>
-          <div class="result-meta">${m.year} · ${m.genre} · ${m.runtime} min</div>
+          <div class="result-meta result-meta-slab">${facts.join(' · ')}</div>
           <div class="result-divider"></div>
           <div class="result-details">
             <p>📺 ${t('Available on:')} ${m.streaming.join(', ')}</p>
@@ -941,10 +1054,10 @@ class CHCSApp {
         <div class="result-actions">
           ${this._favBtn('movie', m.id)}
           <button class="result-action-btn" onclick="app.shareResult('movie')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg> ${t('Share')}
+            ${glyph('share')} ${t('Share')}
           </button>
           <button class="result-action-btn" onclick="app.showMovies()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.95"/></svg> ${t('Pick again')}
+            ${glyph('refresh')} ${t('Pick again')}
           </button>
         </div>
       </section>`;
@@ -975,32 +1088,27 @@ class CHCSApp {
 
   _renderMusicMoodScreen() {
     this._go('/music', t('Music'));
-    const moods = [
-      { key: 'chill',      emoji: '😌', label: 'Chill',      desc: 'Relaxed & mellow' },
-      { key: 'energy',     emoji: '⚡', label: 'Energy',     desc: 'High-octane & pumping' },
-      { key: 'focus',      emoji: '🎯', label: 'Focus',      desc: 'Concentration mode' },
-      { key: 'melancholy', emoji: '🌧️', label: 'Melancholy', desc: 'Feels & introspection' },
-    ];
+    const moods = MOOD_OPTIONS.music;
     const last = this.selectedPlaylistMood;
     this._screen.innerHTML = `
       <section class="view" style="animation:fadeInUp .3s ease">
         ${this._backBtn('app.renderHome()')}
-        <div class="mood-screen">
+        <div class="mood-screen" data-cat="music">
           <div class="mood-header">
-            <span class="mood-header-icon">🎵</span>
+            <span class="mood-header-icon">${CHCSApp.tile('music', 'music', 'lg')}</span>
             <h2>${t("What's the mood?")}</h2>
             <p>${t("Pick a vibe and we'll find a playlist")}</p>
           </div>
           <div class="mood-grid stagger-in">
             ${moods.map(m => `
               <button class="mood-pill${last===m.key?' active':''}" onclick="app.selectPlaylistMood('${m.key}')">
-                <span class="mood-pill-emoji">${m.emoji}</span>
+                <span class="mood-pill-emoji">${CHCSApp.tile('music', m.glyph)}</span>
                 <span class="mood-pill-label">${t(m.label)}</span>
                 <span class="mood-pill-desc">${t(m.desc)}</span>
               </button>`).join('')}
           </div>
           <button class="mood-surprise" onclick="app.selectPlaylistMood('surprise')">
-            <span class="mood-pill-emoji">🎲</span>
+            <span class="mood-pill-emoji">${CHCSApp.tile('music', 'other')}</span>
             <span class="mood-pill-label">${t('Surprise me')}</span>
           </button>
         </div>
@@ -1013,7 +1121,7 @@ class CHCSApp {
     const next = this._pickPlaylist(moodKey);
     this._screen.innerHTML = `
       <section class="view" style="animation:fadeInUp .3s ease">
-        ${this._backBtn('app.showMusic()')}
+        ${this._deckBar('app.showMusic()', 'music', this.selectedPlaylistMood)}
         <div class="swipe-stack">
           ${next && next.id !== p.id ? `<div class="swipe-card swipe-card-behind">${this._swipePlaylistInner(next)}</div>` : ''}
           <div class="swipe-card swipe-card-front" id="swipeCard">
@@ -1023,11 +1131,11 @@ class CHCSApp {
         </div>
         <div class="card-actions">
           <button class="action-btn action-reject" onclick="app.rejectPlaylist()">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            ${glyph('close', 18)}
             ${t('Nah, next')}
           </button>
           <button class="action-btn action-accept" onclick="app.acceptPlaylist()">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+            ${glyph('spotify', 18)}
             ${t('Open in Spotify')}
           </button>
         </div>
@@ -1037,11 +1145,11 @@ class CHCSApp {
   }
 
   _swipePlaylistInner(p) {
-    const moodEmoji = { chill: '😌', energy: '⚡', focus: '🎯', melancholy: '🌧️' };
+    const facts = [`${t('by')} ${p.curator}`, `${p.trackCount} ${t('tracks')}`];
     return `
-      <div class="swipe-card-emoji">${moodEmoji[p.mood] || '🎵'}</div>
+      ${CHCSApp.slab('music', facts)}
       <h3 class="swipe-card-title">${p.name}</h3>
-      <div class="swipe-card-meta">${t('by')} ${p.curator} · ${p.trackCount} ${t('tracks')}</div>
+      <div class="swipe-card-meta">${facts.join(' · ')}</div>
       <p class="swipe-card-desc">"${p.vibe}"</p>
       <div class="swipe-card-streaming">${p.tags.slice(0, 3).map(t => `<span class="streaming-badge">${t}</span>`).join('')}</div>`;
   }
@@ -1118,29 +1226,23 @@ class CHCSApp {
 
   _renderTravelMoodScreen() {
     this._go('/travel', t('Travel'));
-    const moods = [
-      { key: 'culture',   emoji: '🏛️', label: 'Culture',    desc: 'History, cities & art' },
-      { key: 'adventure', emoji: '🧗', label: 'Adventure',  desc: 'Hiking, wild & roads' },
-      { key: 'unwind',    emoji: '🌊', label: 'Unwind',     desc: 'Beach, nature & chill' },
-      { key: 'romance',   emoji: '💑', label: 'Romance',    desc: 'Dreamy & beautiful' },
-      { key: 'cozy',      emoji: '🧣', label: 'Cozy',       desc: 'Gezellig & close to home' },
-    ];
+    const moods = MOOD_OPTIONS.travel;
     const continents = ['Europe', 'Asia', 'Africa', 'North America', 'South America', 'Oceania'];
     const last = this.selectedTravelMood;
     const sel = this.selectedContinents;
     this._screen.innerHTML = `
       <section class="view" style="animation:fadeInUp .3s ease">
         ${this._backBtn('app.renderHome()')}
-        <div class="mood-screen">
+        <div class="mood-screen" data-cat="travel">
           <div class="mood-header">
-            <span class="mood-header-icon">✈️</span>
+            <span class="mood-header-icon">${CHCSApp.tile('travel', 'travel', 'lg')}</span>
             <h2>${t('Where do you want to go?')}</h2>
             <p>${t("Pick a vibe and we'll find a destination")}</p>
           </div>
           <div class="mood-grid stagger-in">
             ${moods.map(m => `
               <button class="mood-pill${last===m.key?' active':''}" onclick="app.selectTravelMood('${m.key}')">
-                <span class="mood-pill-emoji">${m.emoji}</span>
+                <span class="mood-pill-emoji">${CHCSApp.tile('travel', m.glyph)}</span>
                 <span class="mood-pill-label">${t(m.label)}</span>
                 <span class="mood-pill-desc">${t(m.desc)}</span>
               </button>`).join('')}
@@ -1156,7 +1258,7 @@ class CHCSApp {
             </div>
           </div>
           <button class="mood-surprise" onclick="app.selectTravelMood('surprise')">
-            <span class="mood-pill-emoji">🎲</span>
+            <span class="mood-pill-emoji">${CHCSApp.tile('travel', 'other')}</span>
             <span class="mood-pill-label">${t('Surprise me')}</span>
           </button>
         </div>
@@ -1168,7 +1270,7 @@ class CHCSApp {
     const next = this._pickTravel();
     this._screen.innerHTML = `
       <section class="view" style="animation:fadeInUp .3s ease">
-        ${this._backBtn('app.showTravel()')}
+        ${this._deckBar('app.showTravel()', 'travel', this.selectedTravelMood)}
         <div class="swipe-stack">
           ${next && next.id !== tr.id ? `<div class="swipe-card swipe-card-behind">${this._swipeTravelInner(next)}</div>` : ''}
           <div class="swipe-card swipe-card-front" id="swipeCard">
@@ -1178,11 +1280,11 @@ class CHCSApp {
         </div>
         <div class="card-actions">
           <button class="action-btn action-reject" onclick="app.rejectTravel()">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            ${glyph('close', 18)}
             ${t('Nah, next')}
           </button>
           <button class="action-btn action-accept" onclick="app.acceptTravel()">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            ${glyph('check', 18)}
             ${t("I'm going!")}
           </button>
         </div>
@@ -1192,13 +1294,14 @@ class CHCSApp {
   }
 
   _swipeTravelInner(tr) {
-    const typeEmoji = { 'city trip': '🏙️', 'nature': '🌲', 'beach & coast': '🏖️', 'road trip': '🚗', 'day trip': '🚶' };
     const budgetLabel = { budget: '€', moderate: '€€', expensive: '€€€' };
+    const where = [tr.country, tr.duration];
+    const kind = [t(tr.type), budgetLabel[tr.budget] || tr.budget];
     return `
-      <div class="swipe-card-emoji">${typeEmoji[tr.type] || '✈️'}</div>
+      ${CHCSApp.slab('travel', [...where, ...kind])}
       <h3 class="swipe-card-title">${tr.name}</h3>
-      <div class="swipe-card-meta">${tr.country} · ${tr.duration}</div>
-      <div class="swipe-card-meta">${t(tr.type)} · ${budgetLabel[tr.budget] || tr.budget}</div>
+      <div class="swipe-card-meta">${where.join(' · ')}</div>
+      <div class="swipe-card-meta">${kind.join(' · ')}</div>
       <p class="swipe-card-desc">"${tr.pitch}"</p>
       <div class="swipe-card-badge">🗺️ ${t(tr.continent)}</div>`;
   }
@@ -1219,7 +1322,7 @@ class CHCSApp {
 
   _renderTravelResult(tr) {
     this._go('/trip/' + tr.id, tr.name);
-    const typeEmoji = { 'city trip': '🏙️', 'nature': '🌲', 'beach & coast': '🏖️', 'road trip': '🚗', 'day trip': '🚶' };
+    const facts = [tr.country, t(tr.continent)];
     const budgetLabel = { budget: t('Budget (€)'), moderate: t('Moderate (€€)'), expensive: t('Splurge (€€€)') };
     const moodLabel = { culture: `🏛️ ${t('Culture')}`, adventure: `🧗 ${t('Adventure')}`, unwind: `🌊 ${t('Unwind')}`, romance: `💑 ${t('Romance')}`, cozy: `🧣 ${t('Cozy')}` };
     const mapQuery = encodeURIComponent(`${tr.name}, ${tr.country}`);
@@ -1230,10 +1333,10 @@ class CHCSApp {
       <section class="view" style="animation:fadeInUp .3s ease">
         ${this._backBtn('app.renderHome()')}
         <div class="result-card result-travel">
+          ${CHCSApp.slab('travel', facts)}
           <p class="result-label">${t('Next stop')}</p>
           <h2 class="result-title">${tr.name}</h2>
-          <div class="result-emoji">${typeEmoji[tr.type] || '✈️'}</div>
-          <div class="result-meta">${tr.country} · ${t(tr.continent)}</div>
+          <div class="result-meta result-meta-slab">${facts.join(' · ')}</div>
           <div class="result-meta">${t(tr.type)} · ${tr.duration}</div>
           <div class="result-divider"></div>
           <div class="result-details">
@@ -1263,7 +1366,7 @@ class CHCSApp {
             <span class="route-step-num">2</span>
             <button class="route-btn" id="routeBtn" onclick="app.openRome2Rio('${safeName}')">
               ${tf('Show routes to {name}', { name: tr.name })}
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              ${glyph('arrow-right', 15)}
             </button>
           </div>
           <p class="route-hint" id="routeHint">${t("Enter your departure point, then we'll find trains, flights & driving options.")}</p>
@@ -1271,7 +1374,7 @@ class CHCSApp {
         <div class="result-actions">
           ${this._favBtn('travel', tr.id)}
           <button class="result-action-btn" onclick="app.rejectTravel();app.showTravel();">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.95"/></svg> ${t('Pick again')}
+            ${glyph('refresh')} ${t('Pick again')}
           </button>
         </div>
       </section>`;
@@ -1334,7 +1437,7 @@ class CHCSApp {
     const items = ingredients.map(i => {
       const checked = this.checkedItems.has(i) ? ' checked' : '';
       return `<label class="checklist-item${checked}" data-item="${i}" onclick="app.toggleCheck('${i.replace(/'/g, "\\'")}')">
-        <span class="checklist-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+        <span class="checklist-box">${glyph('check', 12)}</span>
         <span class="checklist-text">${i}</span>
       </label>`;
     }).join('');
@@ -1360,9 +1463,7 @@ class CHCSApp {
     if (existing) existing.remove();
     const el = document.createElement('div');
     el.className = 'toast';
-    el.textContent = this.design === 'quiet'
-      ? msg.replace(EMOJI_RE, m => EMOJI_KEEP.has(m) ? m : '').replace(/\s{2,}/g, ' ').trim()
-      : msg;
+    el.textContent = msg.replace(EMOJI_RE, m => EMOJI_KEEP.has(m) ? m : '').replace(/\s{2,}/g, ' ').trim();
     document.body.appendChild(el);
     setTimeout(() => el.classList.add('toast-visible'), 10);
     setTimeout(() => { el.classList.remove('toast-visible'); setTimeout(() => el.remove(), 300); }, 1800);
@@ -1380,7 +1481,7 @@ class CHCSApp {
         <div class="share-card-inner">
           <p class="share-card-label">${t("Tonight we're making")}</p>
           <h2 class="share-card-title">${m.name}</h2>
-          <div class="share-card-emoji">${DIETARY_EMOJI[m.dietary] === '🐟' ? '🐟' : DIETARY_EMOJI[m.dietary] === '🌱' ? '🥗' : '🍽️'}</div>
+          <div class="share-card-emoji" style="color:#B8882A">${glyph('food', 40)}</div>
           <p class="share-card-meta">${m.cuisine} · ${m.prepTime} min</p>
           <p class="share-card-meta">${t(m.effort)} · ${t(m.dietary)}</p>
           <div class="share-card-divider"></div>
@@ -1395,7 +1496,7 @@ class CHCSApp {
         <div class="share-card-inner">
           <p class="share-card-label">${t("Tonight we're watching")}</p>
           <h2 class="share-card-title">${m.title}</h2>
-          <div class="share-card-emoji">🎬</div>
+          <div class="share-card-emoji" style="color:#1B6B6D">${glyph('movies', 40)}</div>
           <p class="share-card-meta">${m.year} · ${m.genre} · ${m.runtime} min</p>
           <p class="share-card-meta">${MOOD_EMOJI[m.mood]} ${t(MOOD_LABELS[m.mood])}</p>
           <p class="share-card-meta">📺 ${m.streaming.join(', ')}</p>
@@ -1451,7 +1552,12 @@ class CHCSApp {
 
   // ── Shared helpers ─────────────────────────────────────
   _backBtn(action) {
-    return `<button class="back-btn" onclick="${action}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> ${t('Back')}</button>`;
+    return `<button class="back-btn" onclick="${action}" aria-label="${t('Back')}">${glyph('chevron-left', 16)}<span class="back-btn-label">${t('Back')}</span></button>`;
+  }
+
+  // Top of a swipe screen: the back button and the deck's title, centred.
+  _deckBar(backAction, cat, moodKey) {
+    return `<div class="deck-bar">${this._backBtn(backAction)}<span class="deck-title">${CHCSApp.deckTitle(cat, moodKey)}</span></div>`;
   }
 
 
@@ -1462,6 +1568,45 @@ class CHCSApp {
     const map = { home: 'nav-home', search: 'nav-search', favorites: 'nav-favorites', account: 'nav-account' };
     const el = map[view] && document.getElementById(map[view]);
     if (el) el.classList.add('active');
+    // The lens glides only between two destinations; arriving from a screen
+    // with no tab (a mood screen, an item page) it simply appears in place.
+    const nav = document.querySelector('.app-nav');
+    const lens = nav && nav.querySelector(':scope > .lens');
+    const placed = !!lens && !!lens.style.width && !lens.classList.contains('lens-off');
+    const moved = !!el && el.id !== this._navActive;
+    this._navActive = el ? el.id : null;
+    this._placeLens(nav, el || null, placed && moved);
+  }
+
+  // Moves a glass control's lens (the bright pill that marks the selection)
+  // under target. With animate it springs there and squishes briefly; with no
+  // target it fades out. Groups without a lens are left alone.
+  _placeLens(group, target, animate) {
+    const lens = group && group.querySelector(':scope > .lens');
+    if (!lens) return;
+    lens.classList.toggle('lens-off', !target);
+    if (!target) return;
+    if (!animate) lens.style.transition = 'none';
+    lens.style.left = `${target.offsetLeft}px`;
+    lens.style.width = `${target.offsetWidth}px`;
+    if (animate) {
+      lens.classList.add('squish');
+      clearTimeout(lens._squishTimer);
+      lens._squishTimer = setTimeout(() => lens.classList.remove('squish'), 220);
+    } else {
+      void lens.offsetWidth; // commit the jump before transitions come back
+      lens.style.transition = '';
+    }
+  }
+
+  // Re-seats every lens under root on its group's active item, without motion.
+  // Runs after each paint, on resize and once fonts have loaded, since all of
+  // those can change where the active item sits.
+  _placeLenses(root = document) {
+    root.querySelectorAll('.lens').forEach(lens => {
+      const group = lens.parentElement;
+      this._placeLens(group, group.querySelector(':scope > .active'), false);
+    });
   }
 
   // ── Favorites ──────────────────────────────────────────
@@ -1480,7 +1625,7 @@ class CHCSApp {
   _favBtn(type, id) {
     const active = this.favorites.has(`${type}:${id}`);
     return `<button id="fav-btn" class="fav-btn${active ? ' active' : ''}" onclick="app.toggleFavorite('${type}','${id}')">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="${active ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      ${glyph(active ? 'heart-fill' : 'heart', 15)}
       ${t(active ? 'Saved' : 'Save')}
     </button>`;
   }
@@ -1517,33 +1662,27 @@ class CHCSApp {
 
   _renderBookMoodScreen() {
     this._go('/books', t('Books'));
-    const moods = [
-      { key: 'gripping',    emoji: '😰', label: 'Gripping',    desc: 'Thriller, crime & horror' },
-      { key: 'funny',       emoji: '😂', label: 'Funny',       desc: 'Humour & satire' },
-      { key: 'fantasy',     emoji: '🧙', label: 'Fantasy',     desc: 'Fantasy & sci-fi' },
-      { key: 'moving',      emoji: '😢', label: 'Moving',      desc: 'Literary & heartfelt' },
-      { key: 'non-fiction', emoji: '🔍', label: 'Non-fiction', desc: 'Ideas & memoir' },
-    ];
+    const moods = MOOD_OPTIONS.books;
     const last = this.selectedBookMood;
     this._screen.innerHTML = `
       <section class="view" style="animation:fadeInUp .3s ease">
         ${this._backBtn('app.renderHome()')}
-        <div class="mood-screen">
+        <div class="mood-screen" data-cat="books">
           <div class="mood-header">
-            <span class="mood-header-icon">📚</span>
+            <span class="mood-header-icon">${CHCSApp.tile('books', 'books', 'lg')}</span>
             <h2>${t('What should I read?')}</h2>
             <p>${t("Pick a mood and we'll find you a book")}</p>
           </div>
           <div class="mood-grid stagger-in">
             ${moods.map(m => `
               <button class="mood-pill${last===m.key?' active':''}" onclick="app.selectBookMood('${m.key}')">
-                <span class="mood-pill-emoji">${m.emoji}</span>
+                <span class="mood-pill-emoji">${CHCSApp.tile('books', m.glyph)}</span>
                 <span class="mood-pill-label">${t(m.label)}</span>
                 <span class="mood-pill-desc">${t(m.desc)}</span>
               </button>`).join('')}
           </div>
           <button class="mood-surprise" onclick="app.selectBookMood('surprise')">
-            <span class="mood-pill-emoji">🎲</span>
+            <span class="mood-pill-emoji">${CHCSApp.tile('books', 'other')}</span>
             <span class="mood-pill-label">${t('Surprise me')}</span>
           </button>
         </div>
@@ -1557,7 +1696,7 @@ class CHCSApp {
     const moodEmoji = { gripping: '😰', funny: '😂', fantasy: '🧙', moving: '😢', 'non-fiction': '🔍' };
     this._screen.innerHTML = `
       <section class="view" style="animation:fadeInUp .3s ease">
-        ${this._backBtn('app.showBooks()')}
+        ${this._deckBar('app.showBooks()', 'books', this.selectedBookMood)}
         <div class="swipe-stack">
           ${next && next.id !== b.id ? `<div class="swipe-card swipe-card-behind">${this._swipeBookInner(next)}</div>` : ''}
           <div class="swipe-card swipe-card-front" id="swipeCard">
@@ -1567,11 +1706,11 @@ class CHCSApp {
         </div>
         <div class="card-actions">
           <button class="action-btn action-reject" onclick="app.rejectBook()">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            ${glyph('close', 18)}
             ${t('Nah, next')}
           </button>
           <button class="action-btn action-accept" onclick="app.acceptBook()">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            ${glyph('books', 18)}
             ${t("I'll read this")}
           </button>
         </div>
@@ -1581,11 +1720,11 @@ class CHCSApp {
   }
 
   _swipeBookInner(b) {
-    const moodEmoji = { gripping: '😰', funny: '😂', fantasy: '🧙', moving: '😢', 'non-fiction': '🔍' };
+    const facts = [b.author, b.year, `${b.pages} p.`];
     return `
-      <div class="swipe-card-emoji">${moodEmoji[b.mood] || '📚'}</div>
+      ${CHCSApp.slab('books', facts)}
       <h3 class="swipe-card-title">${b.title}</h3>
-      <div class="swipe-card-meta">${b.author} · ${b.year} · ${b.pages} p.</div>
+      <div class="swipe-card-meta">${facts.join(' · ')}</div>
       <p class="swipe-card-desc">${b.pitch}</p>`;
   }
 
@@ -1604,6 +1743,7 @@ class CHCSApp {
 
   _renderBookResult(b) {
     this._go('/book/' + b.id, b.title);
+    const facts = [b.author, b.year];
     const moodEmoji = { gripping: '😰', funny: '😂', fantasy: '🧙', moving: '😢', 'non-fiction': '🔍' };
     const moodLabel = { gripping: 'Gripping', funny: 'Funny', fantasy: 'Fantasy', moving: 'Moving', 'non-fiction': 'Non-fiction' };
     const searchUrl = `https://www.goodreads.com/search?q=${encodeURIComponent(b.title + ' ' + b.author)}`;
@@ -1611,10 +1751,10 @@ class CHCSApp {
       <section class="view" style="animation:fadeInUp .3s ease">
         ${this._backBtn('app.renderHome()')}
         <div class="result-card result-book">
+          ${CHCSApp.slab('books', facts)}
           <p class="result-label">${t("You're reading this")}</p>
           <h2 class="result-title">${b.title}</h2>
-          <div class="result-emoji">📚</div>
-          <div class="result-meta">${b.author} · ${b.year}</div>
+          <div class="result-meta result-meta-slab">${facts.join(' · ')}</div>
           <div class="result-divider"></div>
           <div class="result-details">
             <p>${moodEmoji[b.mood]} ${t(moodLabel[b.mood] || b.mood)}</p>
@@ -1626,10 +1766,10 @@ class CHCSApp {
         <div class="result-actions">
           ${this._favBtn('book', b.id)}
           <button class="result-action-btn" onclick="window.open('${searchUrl}','_blank','noopener,noreferrer')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> Goodreads
+            ${glyph('search')} Goodreads
           </button>
           <button class="result-action-btn" onclick="app.showBooks()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.95"/></svg> ${t('Pick again')}
+            ${glyph('refresh')} ${t('Pick again')}
           </button>
         </div>
       </section>`;
@@ -1644,7 +1784,7 @@ class CHCSApp {
         <div class="search-screen">
           <h2 class="section-title" style="margin-bottom:16px">${t('Search')}</h2>
           <div class="search-input-wrap">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            ${glyph('search', 18)}
             <input type="text" class="search-input" id="searchInput" placeholder="${t('Meals, movies, books, destinations…')}" oninput="app._doSearch(this.value)" autofocus>
           </div>
           <div class="search-results" id="searchResults">
@@ -1697,40 +1837,71 @@ class CHCSApp {
   renderFavorites() {
     this._go('/saved', t('Saved'));
     this._updateNav('favorites');
-    const favItems = [...this.favorites].map(key => {
-      const [type, id] = key.split(':');
-      if (type === 'food')   { const m = MEALS.find(x => x.id === id);   return m ? { type, item: m } : null; }
-      if (type === 'movie')  { const m = MOVIES.find(x => x.id === id);  return m ? { type, item: m } : null; }
-      if (type === 'book')   { const b = BOOKS.find(x => x.id === id);   return b ? { type, item: b } : null; }
-      if (type === 'travel') { const t = TRAVEL.find(x => x.id === id);  return t ? { type, item: t } : null; }
-      return null;
-    }).filter(Boolean);
-
-    const iconFor  = type => ({ food: '🍽️', movie: '🎬', book: '📚', travel: '✈️' }[type] || '📌');
-    const titleFor = ({ type, item }) => type === 'movie' ? item.title : type === 'book' ? item.title : item.name;
-    const metaFor  = ({ type, item }) => type === 'food' ? `${item.cuisine} · ${item.prepTime} min` : type === 'movie' ? `${item.year} · ${item.genre}` : type === 'book' ? `${item.author} · ${item.year}` : `${item.country} · ${t(item.type)}`;
-    const openFn   = ({ type, item }) => type === 'food' ? `app._openMeal('${item.id}')` : type === 'movie' ? `app._openMovie('${item.id}')` : type === 'book' ? `app._openBook('${item.id}')` : `app._openTravel('${item.id}')`;
+    const favItems = this._savedItems();
+    const segments = CHCSApp.savedSegments(favItems.map(f => f.type));
+    this.savedFilter = CHCSApp.resolveSegment(this.savedFilter, segments);
+    const segLabel = s => s === 'all' ? t('All') : t(CATEGORIES[FAV_CATEGORY[s]].name);
 
     this._screen.innerHTML = `
       <section class="view" style="animation:fadeInUp .3s ease">
         <h2 class="section-title" style="margin-bottom:24px">${t('Saved')}</h2>
-        ${favItems.length ? `<div class="fav-list">${favItems.map(fav => `
-          <div class="fav-item" onclick="${openFn(fav)}">
-            <div class="fav-icon">${iconFor(fav.type)}</div>
-            <div class="fav-info">
-              <div class="fav-title">${titleFor(fav)}</div>
-              <div class="fav-meta">${metaFor(fav)}</div>
-            </div>
-            <button class="fav-remove" onclick="event.stopPropagation();app.toggleFavorite('${fav.type}','${fav.item.id}');app.renderFavorites()" title="Remove">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-            </button>
-          </div>`).join('')}</div>`
+        ${favItems.length ? `
+          ${segments.length ? `<div class="seg seg-filter"><span class="lens" aria-hidden="true"></span>${segments.map(s => `
+            <button class="seg-btn${s === this.savedFilter ? ' active' : ''}" data-seg="${s}" onclick="app.setSavedFilter('${s}')">${segLabel(s)}</button>`).join('')}
+          </div>` : ''}
+          <div id="savedList" class="fav-list">${this._savedRowsHTML(favItems)}</div>`
         : `<div class="fav-empty">
             <div class="fav-empty-icon">♡</div>
             <p>${t('Nothing saved yet.')}</p>
             <p class="fav-empty-hint">${t('Tap the heart on any result to save it here.')}</p>
           </div>`}
       </section>`;
+  }
+
+  // Saved items in saved order, skipping any id the data no longer has.
+  _savedItems() {
+    const pools = { food: MEALS, movie: MOVIES, book: BOOKS, travel: TRAVEL };
+    return [...this.favorites].map(key => {
+      const [type, id] = key.split(':');
+      // Own keys only: a key such as "constructor:x" would otherwise reach
+      // Object.prototype and throw, leaving Saved blank.
+      const pool = Object.prototype.hasOwnProperty.call(pools, type) ? pools[type] : null;
+      const item = pool && pool.find(x => x.id === id);
+      return item ? { type, item } : null;
+    }).filter(Boolean);
+  }
+
+  _savedRowsHTML(favItems) {
+    const titleFor = ({ type, item }) => type === 'movie' || type === 'book' ? item.title : item.name;
+    const metaFor  = ({ type, item }) => type === 'food' ? `${item.cuisine} · ${item.prepTime} min` : type === 'movie' ? `${item.year} · ${item.genre}` : type === 'book' ? `${item.author} · ${item.year}` : `${item.country} · ${t(item.type)}`;
+    const openFn   = ({ type, item }) => type === 'food' ? `app._openMeal('${item.id}')` : type === 'movie' ? `app._openMovie('${item.id}')` : type === 'book' ? `app._openBook('${item.id}')` : `app._openTravel('${item.id}')`;
+    const shown = this.savedFilter === 'all' ? favItems : favItems.filter(f => f.type === this.savedFilter);
+    return shown.map(fav => `
+      <div class="fav-item" onclick="${openFn(fav)}">
+        ${CHCSApp.factTileHTML(fav.type, fav.item)}
+        <div class="fav-info">
+          <div class="fav-title">${titleFor(fav)}</div>
+          <div class="fav-meta">${metaFor(fav)}</div>
+        </div>
+        ${glyph('chevron-right', 13)}
+      </div>`).join('');
+  }
+
+  // Switches the Saved filter in place: the lens springs to the new segment
+  // and only the list repaints, so the control itself is never re-created.
+  setSavedFilter(seg) {
+    this.savedFilter = seg;
+    const segEl = document.querySelector('.seg-filter');
+    if (!segEl) return;
+    let btn = null;
+    segEl.querySelectorAll('.seg-btn').forEach(b => {
+      const on = b.dataset.seg === seg;
+      b.classList.toggle('active', on);
+      if (on) btn = b;
+    });
+    this._placeLens(segEl, btn, true);
+    const list = document.getElementById('savedList');
+    if (list) this._paintInto(list, this._savedRowsHTML(this._savedItems()));
   }
 
   // ── Account ─────────────────────────────────────────────
@@ -1742,13 +1913,18 @@ class CHCSApp {
     this._go('/account', t('Account'));
     this._updateNav('account');
     const s = this.stats;
-    const histIcon = { food: '🍽️', movie: '🎬', book: '📚', travel: '✈️', playlist: '🎵', other: '🎲', week: '📅', duo: '👥' };
+    const tile = CHCSApp.tile;
+    const histIcon = {
+      ...Object.fromEntries(Object.entries(FAV_CATEGORY).map(([type, cat]) => [type, tile(cat, cat)])),
+      playlist: tile('music', 'music'), other: tile('other', 'other'),
+      week: tile('food', 'calendar'), duo: tile('other', 'people'),
+    };
     const recent = this.history.slice(0, 8);
     const fmtDate = ts => new Date(ts).toLocaleDateString(LANG === 'nl' ? 'nl-NL' : 'en-GB', { day: 'numeric', month: 'short' });
     this._screen.innerHTML = `
       <section class="view" style="animation:fadeInUp .3s ease">
         <div class="account-head">
-          <div class="account-avatar account-avatar-sm">${this.userName ? this._esc(this.userName[0].toUpperCase()) : '👤'}</div>
+          <div class="account-avatar account-avatar-sm">${CHCSApp.avatarHTML(this.userName)}</div>
           <div class="account-head-text">
             <input class="account-name-input" id="accountName" type="text" placeholder="${t('Add your name')}"
               value="${this._esc(this.userName)}" maxlength="20" autocomplete="off"
@@ -1764,7 +1940,7 @@ class CHCSApp {
                 <h4>${t('Go unlimited with CHCS <em>Plus</em>')}</h4>
                 <p>${tf('{left} of {max} free swipes left today', { left: this.swipesLeft(), max: FREE_SWIPE_LIMIT })}</p>
               </div>
-              <svg class="mode-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              ${glyph('chevron-right', 16, 'mode-arrow')}
             </div>`}
 
         <h3 class="section-title">${t('Your stats')}</h3>
@@ -1779,7 +1955,7 @@ class CHCSApp {
           <div class="history-list">
             ${recent.map(h => `
               <div class="history-item">
-                <span class="history-icon">${histIcon[h.t] || '📌'}</span>
+                <span class="history-icon">${histIcon[h.t] || histIcon.other}</span>
                 <span class="history-name">${this._esc(h.n)}</span>
                 <span class="history-date">${fmtDate(h.ts)}</span>
               </div>`).join('')}
@@ -1791,21 +1967,21 @@ class CHCSApp {
         <div class="settings-card">
           <div class="settings-row">
             <span class="settings-label">${t('Theme')}</span>
-            <div class="seg">
+            <div class="seg"><span class="lens" aria-hidden="true"></span>
               <button class="seg-btn${this.theme === 'light' ? ' active' : ''}" data-theme-opt="light" onclick="app.setThemeChoice('light')">${t('Light')}</button>
               <button class="seg-btn${this.theme === 'dark' ? ' active' : ''}" data-theme-opt="dark" onclick="app.setThemeChoice('dark')">${t('Dark')}</button>
             </div>
           </div>
           <div class="settings-row">
             <span class="settings-label">${t('Design')}</span>
-            <div class="seg">
+            <div class="seg"><span class="lens" aria-hidden="true"></span>
               <button class="seg-btn${this.design === 'elegant' ? ' active' : ''}" data-design-opt="elegant" onclick="app.setDesign('elegant')">${t('Elegant')}</button>
               <button class="seg-btn${this.design === 'quiet' ? ' active' : ''}" data-design-opt="quiet" onclick="app.setDesign('quiet')">${t('Quiet')}</button>
             </div>
           </div>
           <div class="settings-row">
             <span class="settings-label">${t('Language')}</span>
-            <div class="seg">
+            <div class="seg"><span class="lens" aria-hidden="true"></span>
               <button class="seg-btn${LANG === 'en' ? ' active' : ''}" onclick="app.setLang('en')">English</button>
               <button class="seg-btn${LANG === 'nl' ? ' active' : ''}" onclick="app.setLang('nl')">Nederlands</button>
             </div>
@@ -1829,23 +2005,23 @@ class CHCSApp {
         ${this._isInstalled() ? '' : `
         <div class="mode-card" onclick="app.installApp()">
           <div class="mode-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            ${glyph('phone', 22)}
           </div>
           <div class="mode-text">
             <h4>${t('Add to home screen')}</h4>
             <p>${t('Opens like an app and works offline')}</p>
           </div>
-          <svg class="mode-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          ${glyph('chevron-right', 16, 'mode-arrow')}
         </div>`}
         <div class="mode-card" onclick="app.renderAbout()">
           <div class="mode-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            ${glyph('info', 22)}
           </div>
           <div class="mode-text">
             <h4>${t('About CHCS')}</h4>
             <p>${t('Who made this, and what happens to your data')}</p>
           </div>
-          <svg class="mode-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          ${glyph('chevron-right', 16, 'mode-arrow')}
         </div>
 
         <button class="danger-link" onclick="app.resetAllData()">${t('Reset all data on this device')}</button>
@@ -1884,23 +2060,23 @@ class CHCSApp {
         <div class="mode-cards about-links">
           <div class="mode-card" onclick="window.open('https://github.com/cubestern/CHCS','_blank','noopener,noreferrer')">
             <div class="mode-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              ${glyph('code', 22)}
             </div>
             <div class="mode-text">
               <h4>${t('Read the code on GitHub')}</h4>
               <p>${t('See for yourself what it does and doesn’t send')}</p>
             </div>
-            <svg class="mode-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+            ${glyph('external', 16, 'mode-arrow')}
           </div>
           <div class="mode-card" onclick="app.mailSteven()">
             <div class="mode-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              ${glyph('mail', 22)}
             </div>
             <div class="mode-text">
               <h4>${this._mailAddress()}</h4>
               <p>${t('Something broken, an idea, or a meal that has to be in here')}</p>
             </div>
-            <svg class="mode-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+            ${glyph('external', 16, 'mode-arrow')}
           </div>
         </div>
 
@@ -1922,6 +2098,8 @@ class CHCSApp {
     localStorage.setItem('chcs_theme', t);
     document.querySelectorAll('.seg-btn[data-theme-opt]').forEach(b =>
       b.classList.toggle('active', b.getAttribute('data-theme-opt') === t));
+    const on = document.querySelector('.seg-btn[data-theme-opt].active');
+    if (on) this._placeLens(on.parentElement, on, true);
   }
 
   saveName(v) {
@@ -2165,7 +2343,7 @@ class CHCSApp {
         ${this._backBtn('app.renderHome()')}
         <div class="mood-screen">
           <div class="mood-header">
-            <span class="mood-header-icon">🎲</span>
+            <span class="mood-header-icon">${CHCSApp.tile('other', 'other', 'lg')}</span>
             <h2>${t('Can’t decide? We got you.')}</h2>
             <p>${t('Type your own options. CHCS picks one')}</p>
           </div>
@@ -2176,7 +2354,7 @@ class CHCSApp {
               placeholder="${t(opts.length ? 'Add another option…' : 'e.g. Pizza at Luigi’s')}"
               autocomplete="off" onkeydown="if(event.key==='Enter')app.addCustomOption()">
             <button class="other-add-btn" onclick="app.addCustomOption()" aria-label="Add option">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              ${glyph('plus', 16)}
             </button>
           </div>
           ${opts.length ? `
@@ -2200,7 +2378,7 @@ class CHCSApp {
                   <div class="fav-meta">${l.options.length} ${t('options')}</div>
                 </div>
                 <button class="fav-remove" onclick="event.stopPropagation();app.deleteCustomList(${i})" title="Delete">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  ${glyph('close', 16)}
                 </button>
               </div>`).join('')}
           </div>` : ''}
@@ -2235,7 +2413,7 @@ class CHCSApp {
         <input class="other-input" id="listNameInput" type="text" maxlength="30" placeholder="${t('Name this list, e.g. Friday dinner spots')}"
           onkeydown="if(event.key==='Enter')app.confirmSaveList()">
         <button class="other-add-btn" onclick="app.confirmSaveList()" aria-label="Save list">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          ${glyph('check', 16)}
         </button>
       </div>`;
     document.getElementById('listNameInput').focus();
@@ -2297,19 +2475,19 @@ class CHCSApp {
       <section class="view" style="animation:fadeInUp .3s ease">
         ${this._backBtn('app.showOther()')}
         <div class="result-card result-other">
+          ${CHCSApp.slab('other', [])}
           <p class="result-label">${t('The decision is made')}</p>
           <h2 class="result-title">${this._esc(choice)}</h2>
-          <div class="result-emoji">🎲</div>
           <p class="result-meta">${t('No takebacks. That’s the whole point.')}</p>
           <div class="result-divider"></div>
           <div class="result-branding">CHCS</div>
         </div>
         <div class="result-actions">
           <button class="result-action-btn" onclick="app.decideOther()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.95"/></svg> ${t('Spin again')}
+            ${glyph('refresh')} ${t('Spin again')}
           </button>
           <button class="result-action-btn" onclick="app.showOther()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> ${t('Edit options')}
+            ${glyph('edit')} ${t('Edit options')}
           </button>
         </div>
       </section>`;
@@ -2344,14 +2522,14 @@ class CHCSApp {
         ${this._backBtn('app.renderHome()')}
         <div class="mood-screen">
           <div class="mood-header">
-            <span class="mood-header-icon">👥</span>
+            <span class="mood-header-icon">${CHCSApp.tile('other', 'people', 'lg')}</span>
             <h2>${t('Duo mode')}</h2>
             <p>${t('You both swipe the same 8 cards. A match decides')}</p>
           </div>
           <div class="mood-grid stagger-in" style="grid-template-columns:1fr">
             ${Object.entries(cfg).map(([key, c]) => `
               <button class="mood-pill duo-pick" onclick="app.startDuo('${key}')">
-                <span class="mood-pill-emoji">${c.emoji}</span>
+                <span class="mood-pill-emoji">${CHCSApp.tile(key, key)}</span>
                 <span class="mood-pill-label">${t(c.label)}</span>
                 <span class="mood-pill-desc">${t(c.desc)}</span>
               </button>`).join('')}
@@ -2391,11 +2569,11 @@ class CHCSApp {
         </div>
         <div class="card-actions">
           <button class="action-btn action-reject" onclick="app.duoMark(false)">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            ${glyph('close', 18)}
             ${t('Pass')}
           </button>
           <button class="action-btn action-accept" onclick="app.duoMark(true)">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            ${glyph('heart', 18)}
             ${t('Like')}
           </button>
         </div>

@@ -552,6 +552,29 @@ button {
   color: var(--teal);
 }
 
+/* ========== DECK BAR ========== */
+/* Top of a swipe screen: the back button, then "Category · Mood" centred
+   between two equal side columns. A long title truncates. */
+.deck-bar {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, max-content) 1fr;
+  align-items: center;
+  column-gap: 12px;
+  margin-bottom: 24px;
+}
+.deck-bar .back-btn { justify-self: start; margin-bottom: 0; }
+.deck-title {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.deck-mood { font-weight: 500; color: var(--text-tertiary); }
+
 /* ========== CATEGORY HEADER ========== */
 .category-header {
   display: flex;
@@ -1398,7 +1421,7 @@ button {
   opacity: 0;
   transform: scale(0.5);
   transition: all 0.2s ease;
-  stroke: #fff;
+  color: #fff;
 }
 
 .checklist-item.checked .checklist-box {
@@ -1978,7 +2001,8 @@ button {
   flex: 0 0 auto;
 }
 
-.nav-item span { display: none; }
+.nav-item .nav-label { display: none; }
+.nav-item > span[data-glyph] { line-height: 0; }
 
 .nav-item:hover {
   border-color: var(--teal);
@@ -1993,7 +2017,7 @@ button {
 }
 
 .nav-item svg {
-  transition: stroke 0.25s ease;
+  transition: color 0.25s ease;
 }
 
 /* Search screen */
@@ -2088,22 +2112,11 @@ button {
   background: var(--bg-card-hover);
 }
 
-.fav-icon { font-size: 1.4rem; flex-shrink: 0; }
-
 .fav-info { flex: 1; min-width: 0; }
 
-.fav-title {
-  font-weight: 600;
-  color: var(--text-primary);
-  font-size: 0.95rem;
-  margin-bottom: 2px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+.fav-item > .glyph { flex-shrink: 0; color: var(--text-tertiary); }
 
-.fav-meta { font-size: 0.78rem; color: var(--text-tertiary); }
-
+/* Also the delete button on custom lists (Other). */
 .fav-remove {
   background: none;
   border: none;
@@ -2116,6 +2129,18 @@ button {
 }
 
 .fav-remove:hover { color: var(--text-primary); }
+
+.fav-title {
+  font-weight: 600;
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fav-meta { font-size: 0.78rem; color: var(--text-tertiary); }
 
 .fav-empty {
   text-align: center;
@@ -2563,6 +2588,8 @@ button {
   padding-top: 8px;
 }
 
+.account-avatar .glyph { color: var(--text-tertiary); }
+
 .account-avatar-sm {
   font-size: 1.5rem;
   width: 56px;
@@ -2741,6 +2768,20 @@ button {
   color: var(--teal);
   box-shadow: var(--shadow-xs);
 }
+
+.seg-filter { display: flex; margin-bottom: 18px; }
+.seg-filter .seg-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+  white-space: nowrap;
+  text-align: center;
+}
+
+/* The sliding selection inside a glass control. Only elegant draws glass, so
+   the lens is off everywhere else (see the elegant layer). */
+.lens { display: none; }
 
 .sync-explain {
   font-size: 0.78rem;
@@ -3405,6 +3446,87 @@ button.ob-skip:hover { color: var(--teal); }
   line-height: 1.5;
 }
 
+/* ========== TILES ========== */
+/* Category colours for glyphs on porcelain (light) and graphite (dark). Any
+   element with data-cat sets --c; tiles, slabs and labels read it. Food is a
+   touch deeper than --gold so the glyph holds up on near-white. */
+[data-cat="food"]   { --c: #B8882A; }
+[data-cat="movies"] { --c: #1B6B6D; }
+[data-cat="music"]  { --c: #5A8A4A; }
+[data-cat="books"]  { --c: #4A7AB5; }
+[data-cat="travel"] { --c: #3A8A96; }
+[data-cat="other"]  { --c: #8A5096; }
+[data-theme="dark"] [data-cat="food"]   { --c: #D9B05A; }
+[data-theme="dark"] [data-cat="movies"] { --c: #3FC2C0; }
+[data-theme="dark"] [data-cat="music"]  { --c: #8DBA78; }
+[data-theme="dark"] [data-cat="books"]  { --c: #7FA6DA; }
+[data-theme="dark"] [data-cat="travel"] { --c: #5FBCC8; }
+[data-theme="dark"] [data-cat="other"]  { --c: #BC8AC8; }
+
+/* Porcelain tile: a squircle lit from above, glyph in --c. 40px in lists,
+   64px (tile-lg) in headers. Graphite in dark. */
+.tile,
+.fact-tile,
+[data-design="elegant"] .category-card .category-icon,
+[data-design="elegant"] .duo-banner-icon {
+  --s: 40px;
+  width: var(--s);
+  height: var(--s);
+  flex-shrink: 0;
+  border-radius: calc(var(--s) * 0.24);
+  color: var(--c, var(--text-primary));
+  background: linear-gradient(180deg, #FFFFFF 0%, #F0EAE1 100%);
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 0.5px rgba(60, 40, 20, 0.07),
+              0 1px 1.5px rgba(40, 30, 20, 0.10), 0 4px 10px -3px rgba(40, 30, 20, 0.18);
+}
+.tile { display: inline-grid; place-items: center; vertical-align: middle; }
+.tile .glyph { width: 23px; height: 23px; }
+.tile-lg { --s: 64px; }
+.tile-lg .glyph { width: 37px; height: 37px; }
+[data-theme="dark"] .tile,
+[data-theme="dark"] .fact-tile,
+[data-design="elegant"][data-theme="dark"] .category-card .category-icon,
+[data-design="elegant"][data-theme="dark"] .duo-banner-icon {
+  background: linear-gradient(180deg, #3A3530 0%, #26231F 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), inset 0 0 0 0.5px rgba(255, 255, 255, 0.05),
+              0 1px 1.5px rgba(0, 0, 0, 0.4), 0 4px 10px -3px rgba(0, 0, 0, 0.6);
+}
+
+/* Kalender fact tile, after the iOS Calendar icon: a small label in the
+   category colour over one large light number. Ranges (3–5) set .long. */
+.fact-tile {
+  --s: 44px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  font-family: var(--font-body);
+}
+.fact-tile i {
+  font-style: normal;
+  font-size: calc(var(--s) * 0.17);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  color: var(--c);
+  margin-top: calc(var(--s) * 0.15);
+  text-transform: uppercase;
+}
+.fact-tile b {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  font-size: calc(var(--s) * 0.44);
+  font-weight: 350;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  padding-bottom: calc(var(--s) * 0.05);
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--text-primary);
+}
+.fact-tile b.long { font-size: calc(var(--s) * 0.34); letter-spacing: -0.04em; }
+
 /* ============================================================
    DESIGN LAYERS: toggled in Account (see DESIGNS in app.js)
    Both are overrides on top of the base styles above.
@@ -3438,62 +3560,432 @@ button.ob-skip:hover { color: var(--teal); }
   font-weight: 400;
 }
 
-[data-design="elegant"] .hero-card { padding: 40px 30px 34px; }
+/* ----- Dagkaart: an espresso panel lit by gold, over the card colour -----
+   The markup has the button before the note so quiet, which flattens these
+   wrappers, keeps today's order; the flex row here puts the note first. */
+[data-design="elegant"] .hero-card {
+  padding: 0;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border-radius: 24px;
+  box-shadow: 0 1px 2px rgba(60, 40, 20, 0.06);
+}
+[data-design="elegant"][data-theme="dark"] .hero-card { box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.06); }
+[data-design="elegant"] .hero-card::before,
+[data-design="elegant"] .hero-card::after { display: none; }
 
-[data-design="elegant"] .hero-title {
-  font-size: 2rem;
-  font-weight: 400;
+[data-design="elegant"] .hero-top {
+  min-height: 182px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  text-align: center;
+  padding: 24px 20px 18px;
+  color: #FFF8F0;
+  background: radial-gradient(90% 62% at 50% -6%, rgba(236, 200, 128, 0.62) 0%,
+              rgba(196, 153, 60, 0.30) 34%, rgba(196, 153, 60, 0) 66%),
+              linear-gradient(180deg, #4A3B2A 0%, #2A2420 38%, #1A1714 74%, #120F0C 100%);
+}
+[data-design="elegant"][data-theme="dark"] .hero-top {
+  background: radial-gradient(90% 62% at 50% -6%, rgba(236, 200, 128, 0.5) 0%,
+              rgba(196, 153, 60, 0.22) 34%, rgba(196, 153, 60, 0) 66%),
+              linear-gradient(180deg, #3A2E21 0%, #1E1A16 40%, #0F0D0A 80%, #0A0907 100%);
+}
+[data-design="elegant"] .hero-top .hero-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  text-transform: none;
+  color: #D9B66A;
+  margin: 0;
+}
+[data-design="elegant"] .hero-top .hero-title {
+  font-family: var(--font-display);
+  font-size: 27px;
+  font-weight: 500;
+  font-style: normal;
+  letter-spacing: -0.4px;
+  line-height: 1.15;
+  margin: 3px 0 0;
+}
+
+[data-design="elegant"] .hero-body { padding: 16px 18px; }
+[data-design="elegant"] .hero-body .hero-desc {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  margin-bottom: 14px;
+}
+[data-design="elegant"] .hero-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+[data-design="elegant"] .hero-row .hero-daily-note {
+  order: -1;
+  margin: 0;
+  opacity: 1;
+  font-size: 11.5px;
+  letter-spacing: 0;
+  color: var(--meta);
+}
+[data-design="elegant"] .hero-row .hero-btn {
+  flex-shrink: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 9px 16px;
+  border-radius: 50px;
+  background: var(--gold);
+  color: #2A2420;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+[data-design="elegant"] .hero-row .hero-btn:hover {
+  transform: none;
+  background: var(--gold-hover);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
 [data-design="elegant"] .section-title { letter-spacing: 3px; margin-bottom: 20px; }
 
-[data-design="elegant"] .category-card {
-  text-align: left;
-  box-shadow: none;
-  border-color: var(--border-subtle);
-  padding: 22px 20px;
+/* ----- Grouped lists: Browse, the Duo banner and the mood screens -----
+   One inset card per group. Each row is a porcelain tile (material from the
+   TILES section), a title over a meta line, and a chevron. A grid
+   pseudo-element is a grid item, so the chevron is the row's ::after (the
+   chevron-right glyph as a mask); the hairline is its ::before and starts
+   after the tile. --meta is the mockups' grey for meta lines, a step lighter
+   than --text-tertiary in dark. */
+[data-design="elegant"] {
+  --hair: rgba(26, 24, 20, 0.12);
+  --chev: #C9C0B4;
+  --meta: var(--text-tertiary);
+  --track: #EBE3D8;
+}
+[data-design="elegant"][data-theme="dark"] {
+  --hair: rgba(240, 235, 228, 0.09);
+  --chev: #4A453F;
+  --meta: #6E675E;
+  --track: #252220;
 }
 
-[data-design="elegant"] .category-card:hover {
+/* The groups */
+[data-design="elegant"] .category-grid,
+[data-design="elegant"] .duo-banner,
+[data-design="elegant"] .mood-grid,
+[data-design="elegant"] .mood-surprise {
+  background: var(--bg-card);
+  border: none;
+  border-radius: 20px;
+  box-shadow: 0 1px 2px rgba(60, 40, 20, 0.06);
+}
+[data-design="elegant"][data-theme="dark"] .category-grid,
+[data-design="elegant"][data-theme="dark"] .duo-banner,
+[data-design="elegant"][data-theme="dark"] .mood-grid,
+[data-design="elegant"][data-theme="dark"] .mood-surprise { box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.05); }
+[data-design="elegant"] .category-grid,
+[data-design="elegant"] .mood-grid {
+  grid-template-columns: 1fr;
+  gap: 0;
+  overflow: hidden;
+}
+[data-design="elegant"] .mood-grid { margin-bottom: 12px; }
+
+/* The rows. .mood-surprise is a group of one, so it keeps its card. */
+[data-design="elegant"] .category-card,
+[data-design="elegant"] .mood-pill,
+[data-design="elegant"] .mood-surprise {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    "icon title chev"
+    "icon desc  chev";
+  align-items: center;
+  align-content: center;
+  gap: 0 13px;
+  width: 100%;
+  text-align: left;
+  padding: 11px 14px 11px 12px;
+  position: relative;
+  overflow: visible;
+}
+[data-design="elegant"] .mood-surprise { grid-template-areas: "icon title chev"; }
+[data-design="elegant"] .category-card,
+[data-design="elegant"] .mood-pill,
+[data-design="elegant"] .mood-pill.active {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+[data-design="elegant"] .category-card + .category-card::before,
+[data-design="elegant"] .mood-pill + .mood-pill::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 65px;
+  right: 0;
+  height: 0.5px;
+  background: var(--hair);
+}
+[data-design="elegant"] .category-card::after,
+[data-design="elegant"] .mood-pill::after,
+[data-design="elegant"] .mood-surprise::after {
+  content: '';
+  grid-area: chev;
+  width: 13px;
+  height: 13px;
+  background: var(--chev);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='m9.5 5.5 6.5 6.5-6.5 6.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='m9.5 5.5 6.5 6.5-6.5 6.5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+[data-design="elegant"] .category-card.coming-soon::after { content: none; }
+[data-design="elegant"] .category-card:hover,
+[data-design="elegant"] .duo-banner:hover,
+[data-design="elegant"] .mood-pill:hover,
+[data-design="elegant"] .mood-surprise:hover {
   transform: none;
-  box-shadow: var(--shadow);
-  border-color: var(--border);
   background: var(--bg-card-hover);
 }
+[data-design="elegant"] .category-grid .category-card:hover,
+[data-design="elegant"] .mood-grid .mood-pill:hover { box-shadow: none; }
+[data-design="elegant"] .mood-surprise:hover { border: none; }
+[data-design="elegant"] .category-card:active,
+[data-design="elegant"] .mood-pill:active,
+[data-design="elegant"] .mood-surprise:active { scale: 1; transform: none; }
 
-[data-design="elegant"] .category-icon { margin: 0 0 14px; width: 42px; height: 42px; }
+/* Leading tile */
+[data-design="elegant"] .category-card .category-icon,
+[data-design="elegant"] .duo-banner-icon,
+[data-design="elegant"] .mood-pill-emoji {
+  grid-area: icon;
+  margin: 0;
+  border: none;
+}
+[data-design="elegant"] .mood-pill-emoji { display: flex; }
+[data-design="elegant"] .mood-pill:hover .mood-pill-emoji,
+[data-design="elegant"] .mood-pill.active .mood-pill-emoji { transform: none; }
+[data-design="elegant"] .category-card .category-icon svg,
+[data-design="elegant"] .duo-banner-icon svg { width: 23px; height: 23px; }
 
-[data-design="elegant"] .category-card h4 {
-  font-style: italic;
-  font-weight: 500;
-  font-size: 1.15rem;
+/* Title over meta line. The last-picked mood takes its category colour. */
+[data-design="elegant"] .category-card h4,
+[data-design="elegant"] .duo-banner-text h4,
+[data-design="elegant"] .mood-pill-label,
+[data-design="elegant"] .mood-surprise .mood-pill-label {
+  grid-area: title;
+  font-family: var(--font-body);
+  font-style: normal;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+  color: var(--text-primary);
+  margin: 0 0 1px;
+}
+[data-design="elegant"] .mood-pill.active .mood-pill-label { color: var(--c); font-weight: 600; }
+[data-design="elegant"] .category-card p,
+[data-design="elegant"] .category-card .coming-soon-badge,
+[data-design="elegant"] .mood-pill-desc { grid-area: desc; }
+[data-design="elegant"] .category-card p,
+[data-design="elegant"] .duo-banner-text p,
+[data-design="elegant"] .mood-pill-desc {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--meta);
 }
 
-[data-design="elegant"] .mood-pill {
-  box-shadow: none;
-  border-color: var(--border-subtle);
-  padding: 22px 14px;
+/* Mood header: the large tile centred above the title. */
+[data-design="elegant"] .mood-header-icon {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 16px;
 }
-
-[data-design="elegant"] .mood-pill:hover { box-shadow: var(--shadow); transform: none; }
 
 [data-design="elegant"] .mood-header h2 { font-size: 1.85rem; font-weight: 400; }
 
-[data-design="elegant"] .swipe-card { border: none; padding: 40px 28px 34px; }
+/* ----- Swipe decks: deck bar, slab card, solid decisions, plan link -----
+   The card is a wrapping flex row so the chips (effort, badge, streaming
+   tags) can sit together after the description without new markup; every
+   other child takes a full line. */
+[data-design="elegant"] .deck-bar { margin-bottom: 18px; }
+[data-design="elegant"] .deck-bar .back-btn { margin-bottom: 0; }
+[data-design="elegant"] .deck-mood { color: var(--meta); }
 
-[data-design="elegant"] .swipe-card::before { opacity: 0.55; }
+[data-design="elegant"] .swipe-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  column-gap: 6px;
+  padding: 0 18px 18px;
+  text-align: left;
+  border: none;
+  border-radius: 24px;
+  box-shadow: 0 1px 2px rgba(60, 40, 20, 0.06), 0 14px 34px rgba(60, 40, 20, 0.08);
+}
+[data-design="elegant"][data-theme="dark"] .swipe-card {
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.06), 0 14px 34px rgba(0, 0, 0, 0.4);
+}
+[data-design="elegant"] .swipe-card::before { display: none; }
+[data-design="elegant"] .swipe-card > * { flex: 0 0 100%; min-width: 0; }
+[data-design="elegant"] .swipe-card > .card-slab { flex-basis: calc(100% + 36px); }
 
-[data-design="elegant"] .swipe-card-title { font-size: 1.7rem; font-weight: 500; }
+/* The slab: a light tint of the category colour, lit from above. Food is the
+   mockup's exact pair; the others are mixed from --c to sit at the same
+   weight. Dark mixes into the card colour instead of white. */
+[data-design="elegant"] .card-slab {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 96px;
+  margin: 0 -18px 18px;
+  padding: 14px 16px;
+  background: var(--bg-secondary);
+  background: radial-gradient(100% 90% at 50% -20%, rgba(255, 255, 255, 0.5), transparent 60%),
+              linear-gradient(180deg, color-mix(in srgb, var(--c) 22%, #FFFFFF) 0%,
+                                      color-mix(in srgb, var(--c) 42%, #FFFFFF) 100%);
+}
+[data-design="elegant"] .card-slab[data-cat="food"] {
+  background: radial-gradient(100% 90% at 50% -20%, rgba(255, 255, 255, 0.5), transparent 60%),
+              linear-gradient(180deg, #F2DFB5 0%, #E4C27F 100%);
+}
+[data-design="elegant"][data-theme="dark"] .card-slab,
+[data-design="elegant"][data-theme="dark"] .card-slab[data-cat="food"] {
+  background: radial-gradient(100% 90% at 50% -20%, rgba(255, 255, 255, 0.06), transparent 60%),
+              linear-gradient(180deg, color-mix(in srgb, var(--c) 30%, var(--bg-card)) 0%,
+                                      color-mix(in srgb, var(--c) 16%, var(--bg-card)) 100%);
+}
+[data-design="elegant"] .slab-facts {
+  min-width: 0;
+  text-align: right;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: rgba(42, 36, 32, 0.62);
+  overflow-wrap: anywhere;
+}
+[data-design="elegant"][data-theme="dark"] .slab-facts { color: rgba(240, 235, 228, 0.66); }
 
-[data-design="elegant"] .result-card { border: none; padding: 40px 30px 30px; }
+[data-design="elegant"] .swipe-card-title {
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.5px;
+  margin-bottom: 10px;
+}
+[data-design="elegant"] .swipe-card-meta { display: none; }
+[data-design="elegant"] .swipe-card-desc {
+  font-family: var(--font-body);
+  font-style: normal;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  padding: 0;
+  margin-bottom: 8px;
+}
+[data-design="elegant"] .swipe-card-desc::before { display: none; }
+
+/* Chips on the track colour */
+[data-design="elegant"] .swipe-card-streaming { display: contents; }
+[data-design="elegant"] .swipe-card-effort,
+[data-design="elegant"] .swipe-card-badge,
+[data-design="elegant"] .swipe-card .streaming-badge {
+  flex: 0 0 auto;
+  order: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 6px 0 0;
+  padding: 5px 10px;
+  border: none;
+  border-radius: 50px;
+  background: var(--track);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+[data-design="elegant"] .swipe-card .streaming-badge { order: 2; }
+[data-design="elegant"] .effort-dots { letter-spacing: 1px; }
+
+/* Decisions stay solid: no glass on either. */
+[data-design="elegant"] .card-actions { gap: 8px; }
+[data-design="elegant"] .action-btn {
+  border: none;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 14px 12px;
+}
+[data-design="elegant"] .action-reject {
+  background: var(--track);
+  color: var(--text-primary);
+}
+[data-design="elegant"] .action-reject:hover {
+  color: var(--text-primary);
+  background: var(--track);
+  background: color-mix(in srgb, var(--track) 88%, var(--text-primary));
+}
+[data-design="elegant"] .action-accept {
+  background: var(--teal);
+  color: #FFFFFF;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+[data-design="elegant"] .action-accept:hover {
+  background: var(--teal-hover);
+  transform: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+/* "Plan this mood for the week" is a quiet text link with a chevron. */
+[data-design="elegant"] .plan-week-btn,
+[data-design="elegant"] .plan-week-btn:hover {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
+  padding: 6px 0;
+  border: none;
+  background: none;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+[data-design="elegant"] .plan-week-btn:hover { color: var(--text-primary); }
+[data-design="elegant"] .plan-week-chev { display: inline-flex; color: var(--meta); }
+
+/* ----- Item pages: the swipe card's slab across the top of the result card.
+   The first meta line moved into the slab, so its copy below is hidden. */
+[data-design="elegant"] .result-card {
+  border: none;
+  border-radius: 24px;
+  padding: 0 30px 30px;
+  box-shadow: 0 1px 2px rgba(60, 40, 20, 0.06), 0 14px 34px rgba(60, 40, 20, 0.08);
+}
+[data-design="elegant"][data-theme="dark"] .result-card {
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.06), 0 14px 34px rgba(0, 0, 0, 0.4);
+}
+[data-design="elegant"] .result-card::before { display: none; }
+[data-design="elegant"] .result-card > .card-slab { margin: 0 -30px 26px; }
+[data-design="elegant"] .result-meta-slab { display: none; }
+
+/* The share image gets a flat glyph (colour set inline for html2canvas). */
+[data-design="elegant"] .share-card-emoji { line-height: 0; }
 
 [data-design="elegant"] .result-title { font-size: 2rem; font-weight: 400; }
 
 [data-design="elegant"] .travel-map-wrap { margin: 0 -30px; }
 
-[data-design="elegant"] .duo-banner { box-shadow: none; border-color: var(--border-subtle); }
-
-[data-design="elegant"] .duo-banner:hover { transform: none; box-shadow: var(--shadow); }
+[data-design="elegant"] .duo-banner {
+  gap: 13px;
+  padding: 11px 14px 11px 12px;
+}
+[data-design="elegant"] .duo-banner:hover { box-shadow: 0 1px 2px rgba(60, 40, 20, 0.06); }
+[data-design="elegant"] .duo-banner .mode-arrow {
+  width: 13px;
+  height: 13px;
+  color: var(--chev);
+}
 
 [data-design="elegant"] .settings-card,
 [data-design="elegant"] .other-card,
@@ -3507,6 +3999,214 @@ button.ob-skip:hover { color: var(--teal); }
   letter-spacing: 0;
 }
 
+
+/* ----- Liquid glass ------------------------------------------------------
+   Exactly three things are glass: the bottom bar, segmented controls and the
+   round back button. Milk glass in light, smoked in dark. There is no real
+   refraction (Safari on iOS cannot filter a backdrop through SVG); the look
+   comes from blur and saturation, inset highlights and a masked gradient rim.
+   Selection is a lens that springs to the chosen item (app.js _placeLens). */
+[data-design="elegant"] .app-nav,
+[data-design="elegant"] .seg,
+[data-design="elegant"] .back-btn {
+  isolation: isolate;
+  border: 0;
+  background: linear-gradient(180deg, rgba(255, 252, 247, 0.58) 0%, rgba(255, 252, 247, 0.34) 100%);
+  -webkit-backdrop-filter: blur(14px) saturate(185%);
+  backdrop-filter: blur(14px) saturate(185%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(255, 255, 255, 0.35),
+              0 0 0 0.5px rgba(60, 40, 20, 0.10), 0 8px 24px rgba(60, 40, 20, 0.13), 0 1px 3px rgba(60, 40, 20, 0.07);
+}
+[data-design="elegant"] .seg,
+[data-design="elegant"] .back-btn { position: relative; }
+
+[data-design="elegant"] .app-nav::before,
+[data-design="elegant"] .seg::before,
+[data-design="elegant"] .back-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.2px;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(135deg, #fff 0%, rgba(255, 255, 255, 0.2) 32%, rgba(255, 255, 255, 0) 52%,
+              rgba(255, 255, 255, 0.25) 78%, rgba(255, 255, 255, 0.9) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+[data-design="elegant"][data-theme="dark"] .app-nav,
+[data-design="elegant"][data-theme="dark"] .seg,
+[data-design="elegant"][data-theme="dark"] .back-btn {
+  background: linear-gradient(180deg, rgba(52, 47, 42, 0.62) 0%, rgba(30, 27, 24, 0.48) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+              0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+[data-design="elegant"][data-theme="dark"] .app-nav::before,
+[data-design="elegant"][data-theme="dark"] .seg::before,
+[data-design="elegant"][data-theme="dark"] .back-btn::before {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.05) 32%,
+              rgba(255, 255, 255, 0) 52%, rgba(255, 255, 255, 0.05) 78%, rgba(255, 255, 255, 0.25) 100%);
+}
+
+[data-design="elegant"] .lens {
+  display: block;
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: 0;
+  border-radius: 99px;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(255, 255, 255, 0.74) 100%);
+  box-shadow: inset 0 1px 1px #fff, inset 0 -1.5px 3px rgba(60, 40, 20, 0.05),
+              0 0 0 0.5px rgba(60, 40, 20, 0.07), 0 3px 10px rgba(60, 40, 20, 0.16);
+  transition: left 0.5s cubic-bezier(0.34, 1.5, 0.5, 1), width 0.5s cubic-bezier(0.34, 1.5, 0.5, 1),
+              transform 0.25s ease, opacity 0.2s ease;
+}
+[data-design="elegant"] .lens.squish { transform: scale(1.12, 0.9); }
+[data-design="elegant"] .lens.lens-off { opacity: 0; }
+[data-design="elegant"][data-theme="dark"] .lens {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.09) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 0 0 0.5px rgba(255, 255, 255, 0.10),
+              0 3px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* Labels stay for screen readers; the glass shows icons only. */
+[data-design="elegant"] .nav-item .nav-label,
+[data-design="elegant"] .back-btn-label {
+  display: block;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Bottom bar: a floating pill. */
+[data-design="elegant"] .app-nav {
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  /* max-content, not auto: with left: 50% an auto width would shrink to the
+     right half of the screen. */
+  width: max-content;
+  max-width: calc(100% - 32px);
+  gap: 2px;
+  padding: 4px;
+  border-radius: 99px;
+}
+[data-design="elegant"] .nav-item {
+  position: relative;
+  z-index: 1;
+  flex: 0 1 auto;
+  width: 56px;
+  min-width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  color: var(--text-secondary);
+  /* Colour only: a tweened width (switching in from quiet's 44px circles)
+     would have the lens measure a tab halfway through growing. */
+  transition: color 0.2s ease;
+}
+[data-design="elegant"] .nav-item:hover { border: 0; background: none; color: var(--text-primary); }
+[data-design="elegant"] .nav-item.active { border: 0; background: none; color: var(--teal); }
+
+/* Segmented control (Account switches, the Saved filter). */
+[data-design="elegant"] .seg { display: inline-flex; gap: 0; padding: 4px; border-radius: 99px; }
+[data-design="elegant"] .seg-btn {
+  position: relative;
+  z-index: 1;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: none;
+  box-shadow: none;
+  /* Weight changes at once: a tweened weight would let the lens measure a
+     half-bold button and land a pixel short. */
+  transition: color 0.2s ease;
+}
+[data-design="elegant"] .seg-btn.active { background: none; box-shadow: none; font-weight: 600; color: var(--text-primary); }
+[data-design="elegant"] .seg-filter { display: flex; }
+[data-design="elegant"] .seg-filter .seg-btn { padding: 7px 2px; }
+
+/* Saved: one inset grouped list, Kalender tile, title over meta, chevron.
+   The hairline starts after the 44px tile (12 + 44 + 13). */
+[data-design="elegant"] .fav-list {
+  gap: 0;
+  background: var(--bg-card);
+  border-radius: 20px;
+  box-shadow: 0 1px 2px rgba(60, 40, 20, 0.06);
+  overflow: hidden;
+}
+[data-design="elegant"][data-theme="dark"] .fav-list { box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.05); }
+[data-design="elegant"] .fav-item {
+  position: relative;
+  gap: 13px;
+  padding: 11px 14px 11px 12px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+[data-design="elegant"] .fav-item + .fav-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 69px;
+  right: 0;
+  height: 0.5px;
+  background: var(--hair);
+}
+[data-design="elegant"] .fav-item:hover { background: var(--bg-card-hover); }
+[data-design="elegant"] .fav-item .fav-title { font-size: 14.5px; font-weight: 600; letter-spacing: -0.1px; margin-bottom: 1px; }
+[data-design="elegant"] .fav-item .fav-meta { font-size: 12px; color: var(--meta); }
+[data-design="elegant"] .fav-item > .glyph { color: var(--chev); }
+
+/* Back button: a round glass button with a chevron. */
+[data-design="elegant"] .back-btn {
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  margin-bottom: 20px;
+  border-radius: 50%;
+  color: var(--text-primary);
+}
+[data-design="elegant"] .back-btn:hover { color: var(--teal); }
+[data-design="elegant"] .back-btn .glyph { position: relative; z-index: 1; margin-left: -1px; }
+
+/* Without backdrop-filter the glass would be see-through; fall back to a
+   near-opaque fill of the same tint so labels stay legible. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-design="elegant"] .app-nav,
+  [data-design="elegant"] .seg,
+  [data-design="elegant"] .back-btn { background: rgba(255, 252, 247, 0.94); }
+  [data-design="elegant"][data-theme="dark"] .app-nav,
+  [data-design="elegant"][data-theme="dark"] .seg,
+  [data-design="elegant"][data-theme="dark"] .back-btn { background: rgba(30, 27, 24, 0.94); }
+}
+
+/* Reduced motion: the lens still moves, but without overshoot or squish. */
+@media (prefers-reduced-motion: reduce) {
+  [data-design="elegant"] .lens { transition: left 0.2s ease, width 0.2s ease, opacity 0.2s ease; }
+  [data-design="elegant"] .lens.squish { transform: none; }
+}
+
+/* Elegant shows no emoji either: app.js strips them at paint time, in every
+   design. Wrappers that only ever held an emoji would be empty boxes, so they
+   are hidden; the ones that carried meaning hold a glyph tile instead. */
+[data-design="elegant"] .swipe-card-emoji,
+[data-design="elegant"] .result-emoji,
+[data-design="elegant"] .ob-emoji { display: none; }
 
 /* ---------- QUIET ----------
    Monochrome iOS, after the turn 3 concepts. Nothing on this layer carries
@@ -3668,6 +4368,12 @@ button.ob-skip:hover { color: var(--teal); }
 }
 
 /* ----- Hero: the ink slab ----- */
+/* The split dagkaart's wrappers are elegant's; quiet lays the slab out as one
+   panel, as before. */
+[data-design="quiet"] .hero-top,
+[data-design="quiet"] .hero-body,
+[data-design="quiet"] .hero-row { display: contents; }
+
 [data-design="quiet"] .hero-card {
   padding: 20px 18px 18px;
   border: none;
@@ -3939,6 +4645,9 @@ button.ob-skip:hover { color: var(--teal); }
   background: var(--teal-soft);
 }
 
+[data-design="quiet"] .card-slab,
+[data-design="quiet"] .plan-week-chev { display: none; }
+
 [data-design="quiet"] .plan-week-btn {
   border-style: solid;
   border-width: 1px;
@@ -4083,5 +4792,16 @@ button.ob-skip:hover { color: var(--teal); }
 [data-design="quiet"] .mode-icon,
 [data-design="quiet"] .accepted-icon,
 [data-design="quiet"] .history-icon,
-[data-design="quiet"] .fav-icon,
 [data-design="quiet"] .ob-emoji { display: none; }
+
+/* Quiet showed an empty avatar circle before the glyph set; it gains no icon. */
+[data-design="quiet"] .account-avatar .glyph { display: none; }
+
+/* Tiles in quiet: ink glyphs on a flat card with a hairline, no porcelain. */
+[data-design="quiet"] [data-cat] { --c: var(--text-primary); }
+[data-design="quiet"] .tile,
+[data-design="quiet"] .fact-tile {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
