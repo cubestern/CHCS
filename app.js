@@ -43,6 +43,9 @@ function tf(s, vars) {
 
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 const DESIGNS = ['elegant', 'quiet'];
+// Favourites are stored as `${type}:${id}` with singular types; this maps each
+// type to the category whose colour and glyph it borrows.
+const FAV_CATEGORY = { food: 'food', movie: 'movies', book: 'books', travel: 'travel' };
 
 // Emoji, including skin-tone modifiers, ZWJ sequences, keycaps and flags.
 // The quiet design strips these; see CHCSApp.stripEmoji.
@@ -143,6 +146,11 @@ class CHCSApp {
       const el = document.querySelector(`#${id} .nav-label`);
       if (el) el.textContent = t(label);
     });
+  }
+
+  // A porcelain glyph tile in its category colour; size 'lg' is the 64px one.
+  static tile(cat, glyphName, size) {
+    return `<span class="tile${size === 'lg' ? ' tile-lg' : ''}" data-cat="${cat}">${glyph(glyphName)}</span>`;
   }
 
   // 'classic' was retired; anyone still on it lands back on the default.

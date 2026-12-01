@@ -3406,6 +3406,83 @@ button.ob-skip:hover { color: var(--teal); }
   line-height: 1.5;
 }
 
+/* ========== TILES ========== */
+/* Category colours for glyphs on porcelain (light) and graphite (dark). Any
+   element with data-cat sets --c; tiles, slabs and labels read it. Food is a
+   touch deeper than --gold so the glyph holds up on near-white. */
+[data-cat="food"]   { --c: #B8882A; }
+[data-cat="movies"] { --c: #1B6B6D; }
+[data-cat="music"]  { --c: #5A8A4A; }
+[data-cat="books"]  { --c: #4A7AB5; }
+[data-cat="travel"] { --c: #3A8A96; }
+[data-cat="other"]  { --c: #8A5096; }
+[data-theme="dark"] [data-cat="food"]   { --c: #D9B05A; }
+[data-theme="dark"] [data-cat="movies"] { --c: #3FC2C0; }
+[data-theme="dark"] [data-cat="music"]  { --c: #8DBA78; }
+[data-theme="dark"] [data-cat="books"]  { --c: #7FA6DA; }
+[data-theme="dark"] [data-cat="travel"] { --c: #5FBCC8; }
+[data-theme="dark"] [data-cat="other"]  { --c: #BC8AC8; }
+
+/* Porcelain tile: a squircle lit from above, glyph in --c. 40px in lists,
+   64px (tile-lg) in headers. Graphite in dark. */
+.tile,
+.fact-tile {
+  --s: 40px;
+  width: var(--s);
+  height: var(--s);
+  flex-shrink: 0;
+  border-radius: calc(var(--s) * 0.24);
+  color: var(--c, var(--text-primary));
+  background: linear-gradient(180deg, #FFFFFF 0%, #F0EAE1 100%);
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 0.5px rgba(60, 40, 20, 0.07),
+              0 1px 1.5px rgba(40, 30, 20, 0.10), 0 4px 10px -3px rgba(40, 30, 20, 0.18);
+}
+.tile { display: inline-grid; place-items: center; vertical-align: middle; }
+.tile .glyph { width: 23px; height: 23px; }
+.tile-lg { --s: 64px; }
+.tile-lg .glyph { width: 37px; height: 37px; }
+[data-theme="dark"] .tile,
+[data-theme="dark"] .fact-tile {
+  background: linear-gradient(180deg, #3A3530 0%, #26231F 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), inset 0 0 0 0.5px rgba(255, 255, 255, 0.05),
+              0 1px 1.5px rgba(0, 0, 0, 0.4), 0 4px 10px -3px rgba(0, 0, 0, 0.6);
+}
+
+/* Kalender fact tile, after the iOS Calendar icon: a small label in the
+   category colour over one large light number. Ranges (3–5) set .long. */
+.fact-tile {
+  --s: 44px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  font-family: var(--font-body);
+}
+.fact-tile i {
+  font-style: normal;
+  font-size: calc(var(--s) * 0.17);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  color: var(--c);
+  margin-top: calc(var(--s) * 0.15);
+  text-transform: uppercase;
+}
+.fact-tile b {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  font-size: calc(var(--s) * 0.44);
+  font-weight: 350;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  padding-bottom: calc(var(--s) * 0.05);
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--text-primary);
+}
+.fact-tile b.long { font-size: calc(var(--s) * 0.34); letter-spacing: -0.04em; }
+
 /* ============================================================
    DESIGN LAYERS: toggled in Account (see DESIGNS in app.js)
    Both are overrides on top of the base styles above.
@@ -4086,3 +4163,12 @@ button.ob-skip:hover { color: var(--teal); }
 [data-design="quiet"] .history-icon,
 [data-design="quiet"] .fav-icon,
 [data-design="quiet"] .ob-emoji { display: none; }
+
+/* Tiles in quiet: ink glyphs on a flat card with a hairline, no porcelain. */
+[data-design="quiet"] [data-cat] { --c: var(--text-primary); }
+[data-design="quiet"] .tile,
+[data-design="quiet"] .fact-tile {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}

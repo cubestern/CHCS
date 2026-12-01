@@ -85,6 +85,15 @@ check('icons: every referenced glyph exists', () => {
   assert.deepStrictEqual(names.filter(n => !get(`!!GLYPHS[${JSON.stringify(n)}]`)), []);
 });
 
+// ── Materials ─────────────────────────────────────────────
+check('tile: markup', () => {
+  assert.ok(get(`CHCSApp.tile('movies', 'movies-think')`).startsWith('<span class="tile" data-cat="movies"><svg'));
+  assert.ok(get(`CHCSApp.tile('food', 'food', 'lg')`).startsWith('<span class="tile tile-lg" data-cat="food">'));
+});
+check('FAV_CATEGORY maps favourite types to categories', () => {
+  assert.deepStrictEqual(get('FAV_CATEGORY'), { food: 'food', movie: 'movies', book: 'books', travel: 'travel' });
+});
+
 // ── Report ────────────────────────────────────────────────
 if (failures.length) {
   console.log(`${failures.length} UI check(s) failed:\n`);
