@@ -375,16 +375,22 @@ class CHCSApp {
           <h1 class="home-greeting-title">${t('What are we <em>deciding</em> today?')}</h1>
         </div>
         <div class="hero-card">
-          <span class="hero-label">${t(daily.label)}</span>
-          <h2 class="hero-title">${daily.title}</h2>
-          <p class="hero-desc">${daily.desc}</p>
-          <button class="hero-btn" onclick="${daily.open}">${t('Show me')} &rarr;</button>
-          <p class="hero-daily-note">${t('A new pick every day')}</p>
+          <div class="hero-top">
+            <span class="hero-label">${t(daily.label)}</span>
+            <h2 class="hero-title">${daily.title}</h2>
+          </div>
+          <div class="hero-body">
+            <p class="hero-desc">${daily.desc}</p>
+            <div class="hero-row">
+              <button class="hero-btn" onclick="${daily.open}">${t('Show me')} &rarr;</button>
+              <p class="hero-daily-note">${t('A new pick every day')}</p>
+            </div>
+          </div>
         </div>
         <h3 class="section-title">${t('Browse')}</h3>
         <div class="category-grid stagger-in">
           ${Object.values(CATEGORIES).map(c => `
-            <div class="category-card ${c.cssClass}${c.active ? '' : ' coming-soon'}"
+            <div class="category-card ${c.cssClass}${c.active ? '' : ' coming-soon'}" data-cat="${c.id}"
                  ${c.active ? `onclick="app.${showFnFor[c.id]}()"` : ''}>
               <div class="category-icon">${c.icon}</div>
               <h4>${t(c.name)}</h4>
@@ -393,7 +399,7 @@ class CHCSApp {
             </div>
           `).join('')}
         </div>
-        <div class="duo-banner" onclick="app.showDuo()">
+        <div class="duo-banner" data-cat="other" onclick="app.showDuo()">
           <div class="duo-banner-icon">
             ${glyph('people', 20)}
           </div>

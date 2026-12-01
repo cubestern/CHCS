@@ -3430,7 +3430,9 @@ button.ob-skip:hover { color: var(--teal); }
 /* Porcelain tile: a squircle lit from above, glyph in --c. 40px in lists,
    64px (tile-lg) in headers. Graphite in dark. */
 .tile,
-.fact-tile {
+.fact-tile,
+[data-design="elegant"] .category-card .category-icon,
+[data-design="elegant"] .duo-banner-icon {
   --s: 40px;
   width: var(--s);
   height: var(--s);
@@ -3446,7 +3448,9 @@ button.ob-skip:hover { color: var(--teal); }
 .tile-lg { --s: 64px; }
 .tile-lg .glyph { width: 37px; height: 37px; }
 [data-theme="dark"] .tile,
-[data-theme="dark"] .fact-tile {
+[data-theme="dark"] .fact-tile,
+[data-design="elegant"][data-theme="dark"] .category-card .category-icon,
+[data-design="elegant"][data-theme="dark"] .duo-banner-icon {
   background: linear-gradient(180deg, #3A3530 0%, #26231F 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), inset 0 0 0 0.5px rgba(255, 255, 255, 0.05),
               0 1px 1.5px rgba(0, 0, 0, 0.4), 0 4px 10px -3px rgba(0, 0, 0, 0.6);
@@ -3520,35 +3524,196 @@ button.ob-skip:hover { color: var(--teal); }
   font-weight: 400;
 }
 
-[data-design="elegant"] .hero-card { padding: 40px 30px 34px; }
+/* ----- Dagkaart: an espresso panel lit by gold, over the card colour -----
+   The markup has the button before the note so quiet, which flattens these
+   wrappers, keeps today's order; the flex row here puts the note first. */
+[data-design="elegant"] .hero-card {
+  padding: 0;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border-radius: 24px;
+  box-shadow: 0 1px 2px rgba(60, 40, 20, 0.06);
+}
+[data-design="elegant"][data-theme="dark"] .hero-card { box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.06); }
+[data-design="elegant"] .hero-card::before,
+[data-design="elegant"] .hero-card::after { display: none; }
 
-[data-design="elegant"] .hero-title {
-  font-size: 2rem;
-  font-weight: 400;
+[data-design="elegant"] .hero-top {
+  min-height: 182px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  text-align: center;
+  padding: 24px 20px 18px;
+  color: #FFF8F0;
+  background: radial-gradient(90% 62% at 50% -6%, rgba(236, 200, 128, 0.62) 0%,
+              rgba(196, 153, 60, 0.30) 34%, rgba(196, 153, 60, 0) 66%),
+              linear-gradient(180deg, #4A3B2A 0%, #2A2420 38%, #1A1714 74%, #120F0C 100%);
+}
+[data-design="elegant"][data-theme="dark"] .hero-top {
+  background: radial-gradient(90% 62% at 50% -6%, rgba(236, 200, 128, 0.5) 0%,
+              rgba(196, 153, 60, 0.22) 34%, rgba(196, 153, 60, 0) 66%),
+              linear-gradient(180deg, #3A2E21 0%, #1E1A16 40%, #0F0D0A 80%, #0A0907 100%);
+}
+[data-design="elegant"] .hero-top .hero-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  text-transform: none;
+  color: #D9B66A;
+  margin: 0;
+}
+[data-design="elegant"] .hero-top .hero-title {
+  font-family: var(--font-display);
+  font-size: 27px;
+  font-weight: 500;
+  font-style: normal;
+  letter-spacing: -0.4px;
+  line-height: 1.15;
+  margin: 3px 0 0;
+}
+
+[data-design="elegant"] .hero-body { padding: 16px 18px; }
+[data-design="elegant"] .hero-body .hero-desc {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  margin-bottom: 14px;
+}
+[data-design="elegant"] .hero-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+[data-design="elegant"] .hero-row .hero-daily-note {
+  order: -1;
+  margin: 0;
+  opacity: 1;
+  font-size: 11.5px;
+  letter-spacing: 0;
+  color: var(--meta);
+}
+[data-design="elegant"] .hero-row .hero-btn {
+  flex-shrink: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 9px 16px;
+  border-radius: 50px;
+  background: var(--gold);
+  color: #2A2420;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+[data-design="elegant"] .hero-row .hero-btn:hover {
+  transform: none;
+  background: var(--gold-hover);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
 [data-design="elegant"] .section-title { letter-spacing: 3px; margin-bottom: 20px; }
 
-[data-design="elegant"] .category-card {
-  text-align: left;
-  box-shadow: none;
-  border-color: var(--border-subtle);
-  padding: 22px 20px;
+/* ----- Browse: one inset grouped list -----
+   Each row is a porcelain tile (material from the TILES section), the name
+   over the question, and a chevron. A grid pseudo-element is a grid item, so
+   the chevron is the row's ::after (the chevron-right glyph as a mask); the
+   hairline is its ::before and starts after the tile. --meta is the mockups'
+   grey for meta lines, a step lighter than --text-tertiary in dark. */
+[data-design="elegant"] {
+  --hair: rgba(26, 24, 20, 0.12);
+  --chev: #C9C0B4;
+  --meta: var(--text-tertiary);
+}
+[data-design="elegant"][data-theme="dark"] {
+  --hair: rgba(240, 235, 228, 0.09);
+  --chev: #4A453F;
+  --meta: #6E675E;
+}
+[data-design="elegant"] .category-grid,
+[data-design="elegant"] .duo-banner {
+  background: var(--bg-card);
+  border: none;
+  border-radius: 20px;
+  box-shadow: 0 1px 2px rgba(60, 40, 20, 0.06);
+}
+[data-design="elegant"][data-theme="dark"] .category-grid,
+[data-design="elegant"][data-theme="dark"] .duo-banner { box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.05); }
+[data-design="elegant"] .category-grid {
+  grid-template-columns: 1fr;
+  gap: 0;
+  overflow: hidden;
 }
 
-[data-design="elegant"] .category-card:hover {
+[data-design="elegant"] .category-card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    "icon title chev"
+    "icon desc  chev";
+  align-items: center;
+  align-content: center;
+  column-gap: 13px;
+  text-align: left;
+  padding: 11px 14px 11px 12px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+[data-design="elegant"] .category-card + .category-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 65px;
+  right: 0;
+  height: 0.5px;
+  background: var(--hair);
+}
+[data-design="elegant"] .category-card::after {
+  content: '';
+  grid-area: chev;
+  width: 13px;
+  height: 13px;
+  background: var(--chev);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='m9.5 5.5 6.5 6.5-6.5 6.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='m9.5 5.5 6.5 6.5-6.5 6.5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+[data-design="elegant"] .category-card.coming-soon::after { content: none; }
+[data-design="elegant"] .category-card:hover,
+[data-design="elegant"] .duo-banner:hover {
   transform: none;
-  box-shadow: var(--shadow);
-  border-color: var(--border);
   background: var(--bg-card-hover);
 }
+[data-design="elegant"] .category-grid .category-card:hover { box-shadow: none; }
+[data-design="elegant"] .category-card:active { scale: 1; }
 
-[data-design="elegant"] .category-icon { margin: 0 0 14px; width: 42px; height: 42px; }
+[data-design="elegant"] .category-card .category-icon,
+[data-design="elegant"] .duo-banner-icon {
+  grid-area: icon;
+  margin: 0;
+  border: none;
+}
+[data-design="elegant"] .category-card .category-icon svg,
+[data-design="elegant"] .duo-banner-icon svg { width: 23px; height: 23px; }
 
-[data-design="elegant"] .category-card h4 {
-  font-style: italic;
-  font-weight: 500;
-  font-size: 1.15rem;
+[data-design="elegant"] .category-card h4,
+[data-design="elegant"] .duo-banner-text h4 {
+  grid-area: title;
+  font-family: var(--font-body);
+  font-style: normal;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+  margin: 0 0 1px;
+}
+[data-design="elegant"] .category-card p,
+[data-design="elegant"] .category-card .coming-soon-badge { grid-area: desc; }
+[data-design="elegant"] .category-card p,
+[data-design="elegant"] .duo-banner-text p {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--meta);
 }
 
 [data-design="elegant"] .mood-pill {
@@ -3573,9 +3738,16 @@ button.ob-skip:hover { color: var(--teal); }
 
 [data-design="elegant"] .travel-map-wrap { margin: 0 -30px; }
 
-[data-design="elegant"] .duo-banner { box-shadow: none; border-color: var(--border-subtle); }
-
-[data-design="elegant"] .duo-banner:hover { transform: none; box-shadow: var(--shadow); }
+[data-design="elegant"] .duo-banner {
+  gap: 13px;
+  padding: 11px 14px 11px 12px;
+}
+[data-design="elegant"] .duo-banner:hover { box-shadow: 0 1px 2px rgba(60, 40, 20, 0.06); }
+[data-design="elegant"] .duo-banner .mode-arrow {
+  width: 13px;
+  height: 13px;
+  color: var(--chev);
+}
 
 [data-design="elegant"] .settings-card,
 [data-design="elegant"] .other-card,
@@ -3923,6 +4095,12 @@ button.ob-skip:hover { color: var(--teal); }
 }
 
 /* ----- Hero: the ink slab ----- */
+/* The split dagkaart's wrappers are elegant's; quiet lays the slab out as one
+   panel, as before. */
+[data-design="quiet"] .hero-top,
+[data-design="quiet"] .hero-body,
+[data-design="quiet"] .hero-row { display: contents; }
+
 [data-design="quiet"] .hero-card {
   padding: 20px 18px 18px;
   border: none;
