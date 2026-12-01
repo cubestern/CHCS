@@ -661,7 +661,7 @@ Increment the current `?v=` numbers on `/style.css` and `/app.js` by one. `/glyp
 
 - [ ] **Step 3: Run the full checks**
 
-Run: `node check-data.js && node check-ui.js && git diff origin/main --name-only | xargs grep -n '—'`
+Run: `node check-data.js && node check-ui.js && git diff origin/main --name-only | LC_ALL=C.UTF-8 xargs grep -nP '\x{2014}'`
 Expected:
 - `All data files clean.`
 - `All UI checks passed.`
