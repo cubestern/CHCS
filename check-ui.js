@@ -1,0 +1,60 @@
+// CHCS UI logic check
+// Usage: node check-ui.js
+// Loads the data files, glyphs.js and app.js into one sandbox without booting
+// the app, then checks the small pure helpers the templates are built from.
+// Exits non-zero when a check fails.
+
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const assert = require('assert');
+
+const FILES = [
+  'data/i18n.js', 'data/meals.js', 'data/movies.js', 'data/travel.js',
+  'data/playlists.js', 'data/books.js', 'glyphs.js', 'app.js',
+];
+
+// Only what app.js reads at its top level. The app itself is never constructed.
+const ctx = vm.createContext({
+  localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+  navigator: { language: 'en' },
+  console,
+});
+
+for (const file of FILES) {
+  let code = fs.readFileSync(path.join(__dirname, file), 'utf8');
+  if (file === 'app.js') code = code.replace(/^const app = new CHCSApp\(\);\s*$/m, '');
+  vm.runInContext(code, ctx, { filename: file });
+}
+
+// Evaluates an expression in the sandbox. Objects and arrays come back as plain
+// copies, because values from another realm never deep-equal local literals.
+function get(expr) {
+  const v = vm.runInContext(expr, ctx);
+  return v !== null && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v;
+}
+
+const failures = [];
+function check(name, fn) {
+  try { fn(); } catch (e) { failures.push(`${name}\n    ${String(e.message).split('\n').join('\n    ')}`); }
+}
+
+// ── Glyphs ────────────────────────────────────────────────
+check('glyph: unknown name gives empty string', () => assert.strictEqual(get(`glyph('nope')`), ''));
+check('glyph: wraps a known body', () => {
+  get(`GLYPHS.__probe = '<path d="M0 0h24"/>'`);
+  const s = get(`glyph('__probe', 16, 'x')`);
+  assert.ok(s.startsWith('<svg class="glyph x"'));
+  assert.ok(s.includes('viewBox="0 0 24 24"') && s.includes('aria-hidden="true"'));
+  assert.ok(s.includes('width="16" height="16"') && s.includes('<path d="M0 0h24"/>'));
+  assert.ok(!get(`glyph('__probe')`).includes('width='));
+  get(`delete GLYPHS.__probe`);
+});
+
+// ── Report ────────────────────────────────────────────────
+if (failures.length) {
+  console.log(`${failures.length} UI check(s) failed:\n`);
+  for (const f of failures) console.log(`  ✗ ${f}`);
+  process.exit(1);
+}
+console.log('All UI checks passed.');
