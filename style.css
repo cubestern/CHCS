@@ -1611,6 +1611,13 @@ button {
   opacity: 0.4;
 }
 
+/* A result page's cover and sheet. Neutral here: the cover is hidden and the
+   sheet lays its children out as if it were not there. The elegant layer
+   turns both on. */
+.result-cover,
+.sheet-grab { display: none; }
+.result-sheet { display: contents; }
+
 .result-actions {
   display: flex;
   gap: 8px;

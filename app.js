@@ -217,6 +217,13 @@ class CHCSApp {
     return `<div class="card-slab" data-cat="${cat}">${CHCSApp.tile(cat, cat)}<span class="slab-facts">${facts.join('<br>')}</span></div>`;
   }
 
+  // The cover over a result page: the category tile, or for today's pick the glyph in gold.
+  static cover(cat, daily) {
+    return daily
+      ? `<div class="result-cover is-daily" data-cat="${cat}" aria-hidden="true"><span class="cover-glyph">${glyph(cat)}</span></div>`
+      : `<div class="result-cover" data-cat="${cat}" aria-hidden="true">${CHCSApp.tile(cat, cat)}</div>`;
+  }
+
   // "Food · Lazy" over a swipe deck; just "Food" for Surprise me or no mood.
   static deckTitle(cat, moodKey) {
     const opt = (MOOD_OPTIONS[cat] || []).find(o => o.key === moodKey);
@@ -629,22 +636,29 @@ class CHCSApp {
 
     if (slot === 'music') {
       const p = pick(PLAYLISTS);
-      return { slot, label: 'Music for this morning', title: p.name, desc: p.vibe, open: `app._openPlaylist('${p.id}')` };
+      return { slot, id: p.id, label: 'Music for this morning', title: p.name, desc: p.vibe, open: `app._openPlaylist('${p.id}')` };
     }
     if (slot === 'travel') {
       const tr = pick(TRAVEL);
-      return { slot, label: 'Somewhere to daydream about', title: tr.name, desc: tr.pitch, open: `app._openTravel('${tr.id}')` };
+      return { slot, id: tr.id, label: 'Somewhere to daydream about', title: tr.name, desc: tr.pitch, open: `app._openTravel('${tr.id}')` };
     }
     if (slot === 'movies') {
       const m = pick(MOVIES);
-      return { slot, label: 'Tonight’s film', title: m.title, desc: m.pitch, open: `app._openMovie('${m.id}')` };
+      return { slot, id: m.id, label: 'Tonight’s film', title: m.title, desc: m.pitch, open: `app._openMovie('${m.id}')` };
     }
     if (slot === 'books') {
       const b = pick(BOOKS);
-      return { slot, label: 'One for tonight', title: b.title, desc: b.pitch, open: `app._openBook('${b.id}')` };
+      return { slot, id: b.id, label: 'One for tonight', title: b.title, desc: b.pitch, open: `app._openBook('${b.id}')` };
     }
     const m = pick(MEALS);
-    return { slot: 'food', label: 'Tonight’s dinner', title: m.name, desc: m.description, open: `app._openMeal('${m.id}')` };
+    return { slot: 'food', id: m.id, label: 'Tonight’s dinner', title: m.name, desc: m.description, open: `app._openMeal('${m.id}')` };
+  }
+
+  // True when a result page shows the item the hero offers right now, so that
+  // page can open on the dagkaart cover.
+  _isDailyPick(cat, id) {
+    const d = this._dailyPick();
+    return d.slot === cat && d.id === id;
   }
 
   // ── Food: mood selection ──────────────────────────────
@@ -862,8 +876,10 @@ class CHCSApp {
     const facts = [m.cuisine, `${m.prepTime} min`];
     const effortLabel = t(m.effort === 'easy' ? 'Easy' : m.effort === 'medium' ? 'Medium' : 'Involved');
     this._screen.innerHTML = `
-      <section class="view" style="animation:fadeInUp .3s ease">
+      <section class="view result-view" style="animation:fadeInUp .3s ease">
         ${this._backBtn('app.renderHome()')}
+        ${CHCSApp.cover('food', this._isDailyPick('food', m.id))}
+        <div class="result-sheet"><span class="sheet-grab" aria-hidden="true"></span>
         <div class="result-card result-food">
           ${CHCSApp.slab('food', facts)}
           <p class="result-label">${t("Tonight we're making")}</p>
@@ -890,6 +906,7 @@ class CHCSApp {
           <button class="result-action-btn" onclick="app.startTonight()">
             ${glyph('refresh')} ${t('Pick again')}
           </button>
+        </div>
         </div>
       </section>`;
     this._buildShareCard('food', m);
@@ -1052,8 +1069,10 @@ class CHCSApp {
     this._go('/movie/' + m.id, m.title);
     const facts = [m.year, m.genre, `${m.runtime} min`];
     this._screen.innerHTML = `
-      <section class="view" style="animation:fadeInUp .3s ease">
+      <section class="view result-view" style="animation:fadeInUp .3s ease">
         ${this._backBtn('app.renderHome()')}
+        ${CHCSApp.cover('movies', this._isDailyPick('movies', m.id))}
+        <div class="result-sheet"><span class="sheet-grab" aria-hidden="true"></span>
         <div class="result-card result-movie">
           ${CHCSApp.slab('movies', facts)}
           <p class="result-label">${t("Tonight we're watching")}</p>
@@ -1076,6 +1095,7 @@ class CHCSApp {
           <button class="result-action-btn" onclick="app.showMovies()">
             ${glyph('refresh')} ${t('Pick again')}
           </button>
+        </div>
         </div>
       </section>`;
     this._buildShareCard('movie', m);
@@ -1347,8 +1367,10 @@ class CHCSApp {
     const safeName = tr.name.replace(/'/g, "\\'");
     const savedFrom = (localStorage.getItem('chcs_travel_from') || '').replace(/"/g, '&quot;');
     this._screen.innerHTML = `
-      <section class="view" style="animation:fadeInUp .3s ease">
+      <section class="view result-view" style="animation:fadeInUp .3s ease">
         ${this._backBtn('app.renderHome()')}
+        ${CHCSApp.cover('travel', this._isDailyPick('travel', tr.id))}
+        <div class="result-sheet"><span class="sheet-grab" aria-hidden="true"></span>
         <div class="result-card result-travel">
           ${CHCSApp.slab('travel', facts)}
           <p class="result-label">${t('Next stop')}</p>
@@ -1393,6 +1415,7 @@ class CHCSApp {
           <button class="result-action-btn" onclick="app.rejectTravel();app.showTravel();">
             ${glyph('refresh')} ${t('Pick again')}
           </button>
+        </div>
         </div>
       </section>`;
     this._initRoutePlanner();
@@ -1765,8 +1788,10 @@ class CHCSApp {
     const moodLabel = { gripping: 'Gripping', funny: 'Funny', fantasy: 'Fantasy', moving: 'Moving', 'non-fiction': 'Non-fiction' };
     const searchUrl = `https://www.goodreads.com/search?q=${encodeURIComponent(b.title + ' ' + b.author)}`;
     this._screen.innerHTML = `
-      <section class="view" style="animation:fadeInUp .3s ease">
+      <section class="view result-view" style="animation:fadeInUp .3s ease">
         ${this._backBtn('app.renderHome()')}
+        ${CHCSApp.cover('books', this._isDailyPick('books', b.id))}
+        <div class="result-sheet"><span class="sheet-grab" aria-hidden="true"></span>
         <div class="result-card result-book">
           ${CHCSApp.slab('books', facts)}
           <p class="result-label">${t("You're reading this")}</p>
@@ -1788,6 +1813,7 @@ class CHCSApp {
           <button class="result-action-btn" onclick="app.showBooks()">
             ${glyph('refresh')} ${t('Pick again')}
           </button>
+        </div>
         </div>
       </section>`;
   }
@@ -2489,8 +2515,10 @@ class CHCSApp {
     this.recordChoice();
     this._addHistory('other', choice);
     this._screen.innerHTML = `
-      <section class="view" style="animation:fadeInUp .3s ease">
+      <section class="view result-view" style="animation:fadeInUp .3s ease">
         ${this._backBtn('app.showOther()')}
+        ${CHCSApp.cover('other', false)}
+        <div class="result-sheet"><span class="sheet-grab" aria-hidden="true"></span>
         <div class="result-card result-other">
           ${CHCSApp.slab('other', [])}
           <p class="result-label">${t('The decision is made')}</p>
@@ -2506,6 +2534,7 @@ class CHCSApp {
           <button class="result-action-btn" onclick="app.showOther()">
             ${glyph('edit')} ${t('Edit options')}
           </button>
+        </div>
         </div>
       </section>`;
   }

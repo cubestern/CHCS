@@ -226,6 +226,45 @@ check('Duo question: element and Dutch string', () => {
   assert.strictEqual(get(`I18N_NL['What shall we pick together?']`), 'Wat kiezen we samen?');
 });
 
+// ── Result pages ──────────────────────────────────────────
+check('cover: porcelain tile, or the dagkaart glyph for today\'s pick', () => {
+  assert.strictEqual(get(`CHCSApp.cover('books', false)`),
+    '<div class="result-cover" data-cat="books" aria-hidden="true">' + get(`CHCSApp.tile('books', 'books')`) + '</div>');
+  assert.strictEqual(get(`CHCSApp.cover('food', true)`),
+    '<div class="result-cover is-daily" data-cat="food" aria-hidden="true"><span class="cover-glyph">' + get(`glyph('food')`) + '</span></div>');
+});
+check('_dailyPick: every slot names its item', () => {
+  assert.deepStrictEqual(get(`(() => { const me = Object.create(CHCSApp.prototype);
+    return ['music', 'travel', 'movies', 'books', 'food'].map(s => typeof me._dailyPick(s).id === 'string' && me._dailyPick(s).id.length > 0); })()`),
+    [true, true, true, true, true]);
+});
+check('_isDailyPick: only the pick of the current slot', () => {
+  assert.deepStrictEqual(get(`(() => { const me = Object.create(CHCSApp.prototype); me._dailySlot = () => 'books';
+    const id = me._dailyPick().id, other = BOOKS.find(b => b.id !== id).id;
+    return [me._isDailyPick('books', id), me._isDailyPick('books', other), me._isDailyPick('movies', id)]; })()`),
+    [true, false, false]);
+});
+check('result pages: back button, cover, then the sheet holding the rest', () => {
+  const pages = { Food: "CHCSApp.cover('food', this._isDailyPick('food', m.id))",
+                  Movie: "CHCSApp.cover('movies', this._isDailyPick('movies', m.id))",
+                  Travel: "CHCSApp.cover('travel', this._isDailyPick('travel', tr.id))",
+                  Book: "CHCSApp.cover('books', this._isDailyPick('books', b.id))",
+                  Other: "CHCSApp.cover('other', false)" };
+  // A Windows checkout has CRLF line endings; the method's end is found on LF.
+  const src = appSrc.replace(/\r\n/g, '\n');
+  for (const [name, call] of Object.entries(pages)) {
+    const start = src.indexOf(`  _render${name}Result(`);
+    const body = src.slice(start, src.indexOf('\n  }\n', start));
+    const at = s => body.indexOf(s);
+    assert.ok(at('<section class="view result-view"') > 0, name + ': section class');
+    assert.strictEqual(body.split('CHCSApp.cover(').length, 2, name + ': one cover');
+    assert.strictEqual(body.split('<div class="result-sheet">').length, 2, name + ': one sheet');
+    assert.ok(at('this._backBtn(') < at(call) && at(call) < at('<div class="result-sheet"><span class="sheet-grab" aria-hidden="true"></span>'), name + ': order');
+    assert.ok(at('class="result-sheet"') < at('class="result-actions"'), name + ': actions inside the sheet');
+    assert.ok(/<\/div>\s*<\/section>`/.test(body), name + ': sheet closes the section');
+  }
+});
+
 // ── Report ────────────────────────────────────────────────
 if (failures.length) {
   console.log(`${failures.length} UI check(s) failed:\n`);
