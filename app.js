@@ -478,7 +478,7 @@ class CHCSApp {
           <div class="duo-banner-text">
             <h4>${t('Duo mode')}</h4>
             <p>${t("Can't agree either? Swipe together, first match wins.")}</p>
-            <p class="duo-banner-q">${t('What should we pick together?')}</p>
+            <p class="duo-banner-q">${t('What shall we pick together?')}</p>
           </div>
           ${glyph('chevron-right', 16, 'mode-arrow')}
         </div>

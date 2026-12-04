@@ -57,7 +57,7 @@ const I18N_NL = {
   'Show me': 'Laat zien',
   'Browse': 'Ontdek',
   'Duo mode': 'Duo-modus',
-  'What should we pick together?': 'Wat kiezen we samen?',
+  'What shall we pick together?': 'Wat kiezen we samen?',
   "Can't agree either? Swipe together, first match wins.": 'Komen jullie er samen ook niet uit? Swipe samen. De eerste match wint.',
   'New features and suggestions added weekly.': 'Elke week nieuwe functies en suggesties.',
 

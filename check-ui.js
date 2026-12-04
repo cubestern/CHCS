@@ -222,8 +222,8 @@ check('rows: home, Duo and the five mood screens choose through chooseRow', () =
   assert.ok(appSrc.includes('onclick="app.chooseRow(this, () => app.showDuo())"'));
 });
 check('Duo question: element and Dutch string', () => {
-  assert.ok(appSrc.includes(`<p class="duo-banner-q">\${t('What should we pick together?')}</p>`));
-  assert.strictEqual(get(`I18N_NL['What should we pick together?']`), 'Wat kiezen we samen?');
+  assert.ok(appSrc.includes(`<p class="duo-banner-q">\${t('What shall we pick together?')}</p>`));
+  assert.strictEqual(get(`I18N_NL['What shall we pick together?']`), 'Wat kiezen we samen?');
 });
 
 // ── Report ────────────────────────────────────────────────
