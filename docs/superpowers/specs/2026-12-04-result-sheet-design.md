@@ -1,6 +1,6 @@
 # Result page as a cover with a sheet: design
 
-Date: 2026-12-04. Status: draft, for Steven's approval.
+Date: 2026-12-04. Status: approved by Steven on 2026-12-04.
 
 ## Intent
 
@@ -77,7 +77,7 @@ Success: opening a result feels like a reveal, with a cover in the category's co
 - **Long content** (meal, trip): the sheet scrolls on past the back button.
 - **The bottom bar.** The fixed bottom bar must never cover the last action. Give the sheet enough bottom padding.
 
-**Back button.** The existing round glass back button floats over the cover. It stays in view when the sheet scrolls under it. On the dagkaart cover it uses a light-on-dark glass, as in the mockup.
+**Back button.** The existing round glass back button floats over the cover. It stays in view when the sheet scrolls under it. It keeps its standard glass on the dagkaart cover too: the light-on-dark glass from the mockup would vanish against the card colour once a long sheet scrolls under it (amended while planning).
 
 **Entrance.**
 
