@@ -2460,6 +2460,9 @@ button {
   color: var(--text-secondary);
 }
 
+/* Duo's one-line question. Only the elegant layer shows it. */
+.duo-banner-text .duo-banner-q { display: none; }
+
 /* ========== SWIPES LEFT HINT ========== */
 .swipes-left-hint {
   text-align: center;
@@ -3766,7 +3769,17 @@ button.ob-skip:hover { color: var(--teal); }
 [data-design="elegant"] .mood-pill:hover .mood-pill-emoji,
 [data-design="elegant"] .mood-pill.active .mood-pill-emoji { transform: none; }
 [data-design="elegant"] .category-card .category-icon svg,
-[data-design="elegant"] .duo-banner-icon svg { width: 23px; height: 23px; }
+[data-design="elegant"] .duo-banner-icon svg { width: 21px; height: 21px; }
+/* Home rows are one line, so their tile is a size down. The wrappers get a
+   real width so the chosen state can animate it to zero. */
+[data-design="elegant"] .category-card .category-icon,
+[data-design="elegant"] .duo-banner-icon { --s: 36px; }
+[data-design="elegant"] .mood-pill-emoji { width: 40px; }
+[data-design="elegant"] .category-card .category-icon,
+[data-design="elegant"] .duo-banner-icon,
+[data-design="elegant"] .mood-pill-emoji {
+  transition: width 0.28s cubic-bezier(0.3, 0.8, 0.3, 1), opacity 0.18s ease, transform 0.22s ease;
+}
 
 /* Title over meta line. The last-picked mood takes its category colour. */
 [data-design="elegant"] .category-card h4,
@@ -3793,6 +3806,44 @@ button.ob-skip:hover { color: var(--teal); }
   line-height: 1.4;
   color: var(--meta);
 }
+
+/* Home: one line per row, the question only. The name stays in the markup
+   for quiet and for screen readers. */
+[data-design="elegant"] .category-card {
+  grid-template-areas: "icon title chev";
+  min-height: 52px;
+  padding: 8px 14px 8px 12px;
+}
+[data-design="elegant"] .category-card > p,
+[data-design="elegant"] .duo-banner-text .duo-banner-q {
+  grid-area: title;
+  display: block;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: -0.15px;
+  line-height: 1.3;
+  color: var(--text-primary);
+  /* One line at 375px in both languages. On narrower screens a long English
+     question wraps rather than losing its end to an ellipsis. */
+  text-wrap: balance;
+}
+[data-design="elegant"] .category-card h4,
+[data-design="elegant"] .duo-banner-text h4 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+[data-design="elegant"] .duo-banner-text p:not(.duo-banner-q) { display: none; }
+[data-design="elegant"] .duo-banner-text { min-width: 0; }
+[data-design="elegant"] .category-card + .category-card::before { left: 61px; }
 
 /* Mood header: the large tile centred above the title. */
 [data-design="elegant"] .mood-header-icon {
@@ -3978,7 +4029,8 @@ button.ob-skip:hover { color: var(--teal); }
 
 [data-design="elegant"] .duo-banner {
   gap: 13px;
-  padding: 11px 14px 11px 12px;
+  min-height: 52px;
+  padding: 8px 14px 8px 12px;
 }
 [data-design="elegant"] .duo-banner:hover { box-shadow: 0 1px 2px rgba(60, 40, 20, 0.06); }
 [data-design="elegant"] .duo-banner .mode-arrow {
@@ -3986,6 +4038,80 @@ button.ob-skip:hover { color: var(--teal); }
   height: 13px;
   color: var(--chev);
 }
+
+/* Chosen: the tapped row turns espresso, its tile leaves and a gold check
+   arrives (chooseRow holds it for a beat). A transparent 4px border carries
+   the card colour and the espresso is clipped inside it, so the shape sits
+   4px in with a clean 16px corner. Padding shrinks by the border, so nothing
+   in the layout moves. Placed after every hover rule. */
+[data-design="elegant"] .category-grid .category-card.is-chosen,
+[data-design="elegant"] .mood-grid .mood-pill.is-chosen,
+[data-design="elegant"] .duo-banner.is-chosen,
+[data-design="elegant"] .mood-surprise.is-chosen {
+  --chosen-fill: linear-gradient(180deg, #3A2F24 0%, #211C17 100%);
+  background: var(--chosen-fill) padding-box, linear-gradient(var(--bg-card), var(--bg-card)) border-box;
+  border: 4px solid transparent;
+  border-radius: 20px;
+  column-gap: 0;
+  gap: 0;
+}
+[data-design="elegant"] .category-grid .category-card.is-chosen,
+[data-design="elegant"] .duo-banner.is-chosen { padding: 4px 10px 4px 18px; }
+[data-design="elegant"] .mood-grid .mood-pill.is-chosen,
+[data-design="elegant"] .mood-surprise.is-chosen { padding: 7px 10px 7px 18px; }
+[data-design="elegant"] .category-card.is-chosen > p,
+[data-design="elegant"] .duo-banner.is-chosen .duo-banner-q,
+[data-design="elegant"] .mood-pill.is-chosen .mood-pill-label,
+[data-design="elegant"] .mood-surprise.is-chosen .mood-pill-label { color: #FFF8F0; }
+[data-design="elegant"] .mood-pill.is-chosen .mood-pill-desc { color: #BFAF98; }
+/* The mood selectors need the row class too: the hover and .active rules on
+   .mood-pill-emoji (transform: none) would otherwise win, and a tap always
+   comes with :hover. The wrapper clips, so its 40px tile cannot spill over
+   the label while it shrinks. */
+[data-design="elegant"] .category-card.is-chosen .category-icon,
+[data-design="elegant"] .duo-banner.is-chosen .duo-banner-icon,
+[data-design="elegant"] .mood-pill.is-chosen .mood-pill-emoji,
+[data-design="elegant"] .mood-surprise.is-chosen .mood-pill-emoji {
+  width: 0;
+  opacity: 0;
+  transform: scale(0.4);
+}
+[data-design="elegant"] .mood-pill.is-chosen .mood-pill-emoji,
+[data-design="elegant"] .mood-surprise.is-chosen .mood-pill-emoji { overflow: hidden; }
+[data-design="elegant"] .category-card.is-chosen::after,
+[data-design="elegant"] .mood-pill.is-chosen::after,
+[data-design="elegant"] .mood-surprise.is-chosen::after,
+[data-design="elegant"] .duo-banner.is-chosen::after {
+  content: '';
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  background: #D9B66A;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='m4.5 12.5 4.8 4.8L19.5 7'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='m4.5 12.5 4.8 4.8L19.5 7'/%3E%3C/svg%3E") center / contain no-repeat;
+  animation: chosen-check 0.22s ease-out;
+}
+[data-design="elegant"] .duo-banner.is-chosen .mode-arrow { display: none; }
+@keyframes chosen-check { from { opacity: 0; transform: scale(0.4); } }
+[data-design="elegant"] .category-card.is-chosen::before,
+[data-design="elegant"] .is-chosen + .category-card::before,
+[data-design="elegant"] .mood-pill.is-chosen::before,
+[data-design="elegant"] .is-chosen + .mood-pill::before { opacity: 0; }
+
+/* Dark: espresso would vanish on graphite, so the chosen row inverts. */
+[data-design="elegant"][data-theme="dark"] .category-grid .category-card.is-chosen,
+[data-design="elegant"][data-theme="dark"] .mood-grid .mood-pill.is-chosen,
+[data-design="elegant"][data-theme="dark"] .duo-banner.is-chosen,
+[data-design="elegant"][data-theme="dark"] .mood-surprise.is-chosen { --chosen-fill: linear-gradient(var(--text-primary), var(--text-primary)); }
+[data-design="elegant"][data-theme="dark"] .category-card.is-chosen > p,
+[data-design="elegant"][data-theme="dark"] .duo-banner.is-chosen .duo-banner-q,
+[data-design="elegant"][data-theme="dark"] .mood-pill.is-chosen .mood-pill-label,
+[data-design="elegant"][data-theme="dark"] .mood-surprise.is-chosen .mood-pill-label { color: var(--bg); }
+[data-design="elegant"][data-theme="dark"] .mood-pill.is-chosen .mood-pill-desc { color: #6B6359; }
+[data-design="elegant"][data-theme="dark"] .category-card.is-chosen::after,
+[data-design="elegant"][data-theme="dark"] .mood-pill.is-chosen::after,
+[data-design="elegant"][data-theme="dark"] .mood-surprise.is-chosen::after,
+[data-design="elegant"][data-theme="dark"] .duo-banner.is-chosen::after { background: #A07A2C; }
 
 [data-design="elegant"] .settings-card,
 [data-design="elegant"] .other-card,
@@ -4199,6 +4325,18 @@ button.ob-skip:hover { color: var(--teal); }
 @media (prefers-reduced-motion: reduce) {
   [data-design="elegant"] .lens { transition: left 0.2s ease, width 0.2s ease, opacity 0.2s ease; }
   [data-design="elegant"] .lens.squish { transform: none; }
+  /* The chosen state switches without movement; chooseRow keeps the beat. */
+  [data-design="elegant"] .category-card,
+  [data-design="elegant"] .duo-banner,
+  [data-design="elegant"] .mood-pill,
+  [data-design="elegant"] .mood-surprise,
+  [data-design="elegant"] .category-card .category-icon,
+  [data-design="elegant"] .duo-banner-icon,
+  [data-design="elegant"] .mood-pill-emoji { transition: none; }
+  [data-design="elegant"] .category-card.is-chosen::after,
+  [data-design="elegant"] .mood-pill.is-chosen::after,
+  [data-design="elegant"] .mood-surprise.is-chosen::after,
+  [data-design="elegant"] .duo-banner.is-chosen::after { animation: none; }
 }
 
 /* Elegant shows no emoji either: app.js strips them at paint time, in every

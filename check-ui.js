@@ -169,6 +169,63 @@ check('avatarHTML: initial, or the person glyph without a name', () => {
   assert.ok(get(`CHCSApp.avatarHTML(null)`).startsWith('<svg class="glyph"'));
 });
 
+// ── Choosing ──────────────────────────────────────────────
+// Fake timers and a fake row, so chooseRow's beat can be stepped by hand.
+vm.runInContext(`
+  var __timers = [];
+  setTimeout = (fn, ms) => { __timers.push({ fn, ms }); return __timers.length; };
+  function __el() {
+    const s = new Set();
+    return { isConnected: true, classList: { add: c => s.add(c), remove: c => s.delete(c), contains: c => s.has(c) } };
+  }
+`, ctx);
+const choose = (body) => get(`(() => { __timers.length = 0; let n = 0; const go = () => n++; ${body} })()`);
+
+check('chooseRow: quiet navigates at once, without a chosen state', () => {
+  assert.deepStrictEqual(choose(`const el = __el();
+    CHCSApp.prototype.chooseRow.call({ design: 'quiet' }, el, go);
+    return [n, el.classList.contains('is-chosen'), __timers.length];`), [1, false, 0]);
+});
+check('chooseRow: elegant marks the row and navigates after the beat', () => {
+  assert.deepStrictEqual(choose(`const el = __el();
+    CHCSApp.prototype.chooseRow.call({ design: 'elegant' }, el, go);
+    const before = [el.classList.contains('is-chosen'), n, __timers.length, __timers[0].ms];
+    __timers.shift().fn();
+    return [...before, n];`), [true, 0, 1, 250, 1]);
+});
+check('chooseRow: a second tap during the beat is ignored', () => {
+  assert.deepStrictEqual(choose(`const me = { design: 'elegant' }, a = __el(), b = __el();
+    CHCSApp.prototype.chooseRow.call(me, a, go);
+    CHCSApp.prototype.chooseRow.call(me, b, go);
+    const timers = __timers.length;
+    __timers.shift().fn();
+    return [timers, b.classList.contains('is-chosen'), n];`), [1, false, 1]);
+});
+check('chooseRow: a row that left the screen does not navigate', () => {
+  assert.deepStrictEqual(choose(`const me = { design: 'elegant' }, a = __el();
+    CHCSApp.prototype.chooseRow.call(me, a, go);
+    a.isConnected = false;
+    __timers.shift().fn();
+    CHCSApp.prototype.chooseRow.call(me, __el(), go);
+    return [n, __timers.length];`), [0, 1]);
+});
+check('chooseRow: a row still on screen after go() is cleared', () => {
+  assert.deepStrictEqual(choose(`const me = { design: 'elegant' }, a = __el();
+    CHCSApp.prototype.chooseRow.call(me, a, go);
+    __timers.shift().fn();
+    return [n, a.classList.contains('is-chosen'), me._choosing];`), [1, false, false]);
+});
+check('rows: home, Duo and the five mood screens choose through chooseRow', () => {
+  assert.strictEqual((appSrc.match(/onclick="app\.select(Food|Movie|Playlist|Travel|Book)Mood\(/g) || []).length, 0);
+  assert.strictEqual((appSrc.match(/onclick="app\.chooseRow\(this, \(\) => app\.select(Food|Movie|Playlist|Travel|Book)Mood\(/g) || []).length, 10);
+  assert.ok(appSrc.includes('onclick="app.chooseRow(this, () => app.${showFnFor[c.id]}())"'));
+  assert.ok(appSrc.includes('onclick="app.chooseRow(this, () => app.showDuo())"'));
+});
+check('Duo question: element and Dutch string', () => {
+  assert.ok(appSrc.includes(`<p class="duo-banner-q">\${t('What shall we pick together?')}</p>`));
+  assert.strictEqual(get(`I18N_NL['What shall we pick together?']`), 'Wat kiezen we samen?');
+});
+
 // ── Report ────────────────────────────────────────────────
 if (failures.length) {
   console.log(`${failures.length} UI check(s) failed:\n`);
