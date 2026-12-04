@@ -15,6 +15,7 @@ const CATEGORIES = {
 };
 
 const FREE_SWIPE_LIMIT = 25; // "Nah, next" swipes per day for free users; accepting is always free
+const CHOSEN_BEAT_MS = 250;  // How long a chosen row shows before its screen opens (elegant only)
 // Friend codes only. Paying customers are unlocked by /api/verify-plus after
 // Stripe redirects them back, so there is no shared code that can circulate.
 const PLUS_CODE_HASHES = ['60d51bda', 'c7fee8bb', 'fb0a462d'];
@@ -188,6 +189,21 @@ class CHCSApp {
       const el = document.querySelector(`#${id} .nav-label`);
       if (el) el.textContent = t(label);
     });
+  }
+
+  // Opens a row's screen. In elegant the row first shows its chosen state for
+  // a short beat, because a choice should be seen before the screen changes.
+  chooseRow(el, go) {
+    if (this.design !== 'elegant') { go(); return; }
+    if (this._choosing) return;
+    this._choosing = true;
+    el.classList.add('is-chosen');
+    setTimeout(() => {
+      this._choosing = false;
+      if (!el.isConnected) return; // the screen changed during the beat (back)
+      go();
+      if (el.isConnected) el.classList.remove('is-chosen');
+    }, CHOSEN_BEAT_MS);
   }
 
   // A porcelain glyph tile in its category colour; size 'lg' is the 64px one.
