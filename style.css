@@ -4139,6 +4139,23 @@ button.ob-skip:hover { color: var(--teal); }
   color: var(--text-tertiary);
   opacity: 0.4;
 }
+/* Only today's pick opens on the dagkaart, so the espresso stays unique to it. */
+[data-design="elegant"] .result-cover.is-daily {
+  background: radial-gradient(90% 62% at 50% -6%, rgba(236, 200, 128, 0.62) 0%,
+              rgba(196, 153, 60, 0.30) 34%, rgba(196, 153, 60, 0) 66%),
+              linear-gradient(180deg, #4A3B2A 0%, #2A2420 38%, #1A1714 74%, #120F0C 100%);
+}
+[data-design="elegant"][data-theme="dark"] .result-cover.is-daily {
+  background: radial-gradient(90% 62% at 50% -6%, rgba(236, 200, 128, 0.5) 0%,
+              rgba(196, 153, 60, 0.22) 34%, rgba(196, 153, 60, 0) 66%),
+              linear-gradient(180deg, #3A2E21 0%, #1E1A16 40%, #0F0D0A 80%, #0A0907 100%);
+}
+[data-design="elegant"] .cover-glyph {
+  line-height: 0;
+  color: #E2C27E;
+  filter: drop-shadow(0 0 18px rgba(236, 200, 128, 0.45));
+}
+[data-design="elegant"] .cover-glyph .glyph { width: 64px; height: 64px; }
 
 [data-design="elegant"] .duo-banner {
   gap: 13px;
