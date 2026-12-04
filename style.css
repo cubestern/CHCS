@@ -4064,13 +4064,20 @@ button.ob-skip:hover { color: var(--teal); }
 [data-design="elegant"] .mood-pill.is-chosen .mood-pill-label,
 [data-design="elegant"] .mood-surprise.is-chosen .mood-pill-label { color: #FFF8F0; }
 [data-design="elegant"] .mood-pill.is-chosen .mood-pill-desc { color: #BFAF98; }
+/* The mood selectors need the row class too: the hover and .active rules on
+   .mood-pill-emoji (transform: none) would otherwise win, and a tap always
+   comes with :hover. The wrapper clips, so its 40px tile cannot spill over
+   the label while it shrinks. */
 [data-design="elegant"] .category-card.is-chosen .category-icon,
 [data-design="elegant"] .duo-banner.is-chosen .duo-banner-icon,
-[data-design="elegant"] .is-chosen .mood-pill-emoji {
+[data-design="elegant"] .mood-pill.is-chosen .mood-pill-emoji,
+[data-design="elegant"] .mood-surprise.is-chosen .mood-pill-emoji {
   width: 0;
   opacity: 0;
   transform: scale(0.4);
 }
+[data-design="elegant"] .mood-pill.is-chosen .mood-pill-emoji,
+[data-design="elegant"] .mood-surprise.is-chosen .mood-pill-emoji { overflow: hidden; }
 [data-design="elegant"] .category-card.is-chosen::after,
 [data-design="elegant"] .mood-pill.is-chosen::after,
 [data-design="elegant"] .mood-surprise.is-chosen::after,
