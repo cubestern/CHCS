@@ -215,6 +215,16 @@ check('chooseRow: a row still on screen after go() is cleared', () => {
     __timers.shift().fn();
     return [n, a.classList.contains('is-chosen'), me._choosing];`), [1, false, false]);
 });
+check('rows: home, Duo and the five mood screens choose through chooseRow', () => {
+  assert.strictEqual((appSrc.match(/onclick="app\.select(Food|Movie|Playlist|Travel|Book)Mood\(/g) || []).length, 0);
+  assert.strictEqual((appSrc.match(/onclick="app\.chooseRow\(this, \(\) => app\.select(Food|Movie|Playlist|Travel|Book)Mood\(/g) || []).length, 10);
+  assert.ok(appSrc.includes('onclick="app.chooseRow(this, () => app.${showFnFor[c.id]}())"'));
+  assert.ok(appSrc.includes('onclick="app.chooseRow(this, () => app.showDuo())"'));
+});
+check('Duo question: element and Dutch string', () => {
+  assert.ok(appSrc.includes(`<p class="duo-banner-q">\${t('What should we pick together?')}</p>`));
+  assert.strictEqual(get(`I18N_NL['What should we pick together?']`), 'Wat kiezen we samen?');
+});
 
 // ── Report ────────────────────────────────────────────────
 if (failures.length) {

@@ -463,7 +463,7 @@ class CHCSApp {
         <div class="category-grid stagger-in">
           ${Object.values(CATEGORIES).map(c => `
             <div class="category-card ${c.cssClass}${c.active ? '' : ' coming-soon'}" data-cat="${c.id}"
-                 ${c.active ? `onclick="app.${showFnFor[c.id]}()"` : ''}>
+                 ${c.active ? `onclick="app.chooseRow(this, () => app.${showFnFor[c.id]}())"` : ''}>
               <div class="category-icon">${c.icon}</div>
               <h4>${t(c.name)}</h4>
               <p>${c.active ? t(c.question) : ''}</p>
@@ -471,13 +471,14 @@ class CHCSApp {
             </div>
           `).join('')}
         </div>
-        <div class="duo-banner" data-cat="other" onclick="app.showDuo()">
+        <div class="duo-banner" data-cat="other" onclick="app.chooseRow(this, () => app.showDuo())">
           <div class="duo-banner-icon">
             ${glyph('people', 20)}
           </div>
           <div class="duo-banner-text">
             <h4>${t('Duo mode')}</h4>
             <p>${t("Can't agree either? Swipe together, first match wins.")}</p>
+            <p class="duo-banner-q">${t('What should we pick together?')}</p>
           </div>
           ${glyph('chevron-right', 16, 'mode-arrow')}
         </div>
@@ -686,13 +687,13 @@ class CHCSApp {
           </div>
           <div class="mood-grid stagger-in">
             ${moods.map(m => `
-              <button class="mood-pill${last===m.key?' active':''}" onclick="app.selectFoodMood('${m.key}')">
+              <button class="mood-pill${last===m.key?' active':''}" onclick="app.chooseRow(this, () => app.selectFoodMood('${m.key}'))">
                 <span class="mood-pill-emoji">${CHCSApp.tile('food', m.glyph)}</span>
                 <span class="mood-pill-label">${t(m.label)}</span>
                 <span class="mood-pill-desc">${t(m.desc)}</span>
               </button>`).join('')}
           </div>
-          <button class="mood-surprise" onclick="app.selectFoodMood('surprise')">
+          <button class="mood-surprise" onclick="app.chooseRow(this, () => app.selectFoodMood('surprise'))">
             <span class="mood-pill-emoji">${CHCSApp.tile('food', 'other')}</span>
             <span class="mood-pill-label">${t('Surprise me')}</span>
           </button>
@@ -970,13 +971,13 @@ class CHCSApp {
           </div>
           <div class="mood-grid stagger-in">
             ${moods.map(m => `
-              <button class="mood-pill${last===m.key?' active':''}" onclick="app.selectMovieMood('${m.key}')">
+              <button class="mood-pill${last===m.key?' active':''}" onclick="app.chooseRow(this, () => app.selectMovieMood('${m.key}'))">
                 <span class="mood-pill-emoji">${CHCSApp.tile('movies', m.glyph)}</span>
                 <span class="mood-pill-label">${t(m.label)}</span>
                 <span class="mood-pill-desc">${t(m.desc)}</span>
               </button>`).join('')}
           </div>
-          <button class="mood-surprise" onclick="app.selectMovieMood('surprise')">
+          <button class="mood-surprise" onclick="app.chooseRow(this, () => app.selectMovieMood('surprise'))">
             <span class="mood-pill-emoji">${CHCSApp.tile('movies', 'other')}</span>
             <span class="mood-pill-label">${t('Surprise me')}</span>
           </button>
@@ -1117,13 +1118,13 @@ class CHCSApp {
           </div>
           <div class="mood-grid stagger-in">
             ${moods.map(m => `
-              <button class="mood-pill${last===m.key?' active':''}" onclick="app.selectPlaylistMood('${m.key}')">
+              <button class="mood-pill${last===m.key?' active':''}" onclick="app.chooseRow(this, () => app.selectPlaylistMood('${m.key}'))">
                 <span class="mood-pill-emoji">${CHCSApp.tile('music', m.glyph)}</span>
                 <span class="mood-pill-label">${t(m.label)}</span>
                 <span class="mood-pill-desc">${t(m.desc)}</span>
               </button>`).join('')}
           </div>
-          <button class="mood-surprise" onclick="app.selectPlaylistMood('surprise')">
+          <button class="mood-surprise" onclick="app.chooseRow(this, () => app.selectPlaylistMood('surprise'))">
             <span class="mood-pill-emoji">${CHCSApp.tile('music', 'other')}</span>
             <span class="mood-pill-label">${t('Surprise me')}</span>
           </button>
@@ -1257,7 +1258,7 @@ class CHCSApp {
           </div>
           <div class="mood-grid stagger-in">
             ${moods.map(m => `
-              <button class="mood-pill${last===m.key?' active':''}" onclick="app.selectTravelMood('${m.key}')">
+              <button class="mood-pill${last===m.key?' active':''}" onclick="app.chooseRow(this, () => app.selectTravelMood('${m.key}'))">
                 <span class="mood-pill-emoji">${CHCSApp.tile('travel', m.glyph)}</span>
                 <span class="mood-pill-label">${t(m.label)}</span>
                 <span class="mood-pill-desc">${t(m.desc)}</span>
@@ -1273,7 +1274,7 @@ class CHCSApp {
                 <button class="continent-pill${sel.includes(c)?' active':''}" data-continent="${c}" onclick="app.toggleContinent('${c}')">${t(c)}</button>`).join('')}
             </div>
           </div>
-          <button class="mood-surprise" onclick="app.selectTravelMood('surprise')">
+          <button class="mood-surprise" onclick="app.chooseRow(this, () => app.selectTravelMood('surprise'))">
             <span class="mood-pill-emoji">${CHCSApp.tile('travel', 'other')}</span>
             <span class="mood-pill-label">${t('Surprise me')}</span>
           </button>
@@ -1691,13 +1692,13 @@ class CHCSApp {
           </div>
           <div class="mood-grid stagger-in">
             ${moods.map(m => `
-              <button class="mood-pill${last===m.key?' active':''}" onclick="app.selectBookMood('${m.key}')">
+              <button class="mood-pill${last===m.key?' active':''}" onclick="app.chooseRow(this, () => app.selectBookMood('${m.key}'))">
                 <span class="mood-pill-emoji">${CHCSApp.tile('books', m.glyph)}</span>
                 <span class="mood-pill-label">${t(m.label)}</span>
                 <span class="mood-pill-desc">${t(m.desc)}</span>
               </button>`).join('')}
           </div>
-          <button class="mood-surprise" onclick="app.selectBookMood('surprise')">
+          <button class="mood-surprise" onclick="app.chooseRow(this, () => app.selectBookMood('surprise'))">
             <span class="mood-pill-emoji">${CHCSApp.tile('books', 'other')}</span>
             <span class="mood-pill-label">${t('Surprise me')}</span>
           </button>
