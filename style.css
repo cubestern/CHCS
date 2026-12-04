@@ -1611,6 +1611,13 @@ button {
   opacity: 0.4;
 }
 
+/* A result page's cover and sheet. Neutral here: the cover is hidden and the
+   sheet lays its children out as if it were not there. The elegant layer
+   turns both on. */
+.result-cover,
+.sheet-grab { display: none; }
+.result-sheet { display: contents; }
+
 .result-actions {
   display: flex;
   gap: 8px;
@@ -3891,17 +3898,24 @@ button.ob-skip:hover { color: var(--teal); }
   min-height: 96px;
   margin: 0 -18px 18px;
   padding: 14px 16px;
+}
+/* The result page's cover wears the slab's tint, so the two share these. */
+[data-design="elegant"] .card-slab,
+[data-design="elegant"] .result-cover {
   background: var(--bg-secondary);
   background: radial-gradient(100% 90% at 50% -20%, rgba(255, 255, 255, 0.5), transparent 60%),
               linear-gradient(180deg, color-mix(in srgb, var(--c) 22%, #FFFFFF) 0%,
                                       color-mix(in srgb, var(--c) 42%, #FFFFFF) 100%);
 }
-[data-design="elegant"] .card-slab[data-cat="food"] {
+[data-design="elegant"] .card-slab[data-cat="food"],
+[data-design="elegant"] .result-cover[data-cat="food"] {
   background: radial-gradient(100% 90% at 50% -20%, rgba(255, 255, 255, 0.5), transparent 60%),
               linear-gradient(180deg, #F2DFB5 0%, #E4C27F 100%);
 }
 [data-design="elegant"][data-theme="dark"] .card-slab,
-[data-design="elegant"][data-theme="dark"] .card-slab[data-cat="food"] {
+[data-design="elegant"][data-theme="dark"] .card-slab[data-cat="food"],
+[data-design="elegant"][data-theme="dark"] .result-cover,
+[data-design="elegant"][data-theme="dark"] .result-cover[data-cat="food"] {
   background: radial-gradient(100% 90% at 50% -20%, rgba(255, 255, 255, 0.06), transparent 60%),
               linear-gradient(180deg, color-mix(in srgb, var(--c) 30%, var(--bg-card)) 0%,
                                       color-mix(in srgb, var(--c) 16%, var(--bg-card)) 100%);
@@ -4026,6 +4040,122 @@ button.ob-skip:hover { color: var(--teal); }
 [data-design="elegant"] .result-title { font-size: 2rem; font-weight: 400; }
 
 [data-design="elegant"] .travel-map-wrap { margin: 0 -30px; }
+
+/* ----- Result sheet ------------------------------------------------------
+   A result page opens as a cover in the category colour with a sheet that
+   rises from below and, on scroll, slides over the cover (which is sticky).
+   The cover and the sheet run edge to edge, so their margins cancel the
+   padding of .app-main (28px, 26px at the sides) and of .app (the top safe
+   area, and 84px at the bottom for the bar); the sheet pads itself so its
+   last row still clears the floating bar. */
+[data-design="elegant"] .result-view > .back-btn {
+  /* Block-level, or its line box would keep a strut and push the cover down. */
+  display: flex;
+  position: sticky;
+  top: calc(28px + env(safe-area-inset-top, 0px));
+  z-index: 3;
+  margin-bottom: -42px;
+}
+[data-design="elegant"] .result-cover {
+  display: grid;
+  place-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  height: clamp(250px, 40vh, 340px);
+  /* Collapses with the back button's -42px, and collapsed negative margins
+     take the larger, not the sum: so this one lifts the cover past the
+     button (42px) and the top padding (28px and the safe area twice). */
+  margin: calc(-70px - 2 * env(safe-area-inset-top, 0px)) -26px 0;
+  padding-top: calc(16px + env(safe-area-inset-top, 0px));
+}
+[data-design="elegant"] .result-cover .tile { --s: 96px; }
+[data-design="elegant"] .result-cover .tile .glyph { width: 55px; height: 55px; }
+
+[data-design="elegant"] .result-sheet {
+  display: block;
+  position: relative;
+  z-index: 1;
+  margin: -28px -26px calc(-84px - env(safe-area-inset-bottom, 0px));
+  /* Even a short page can rise until just below the back button. */
+  min-height: calc(100vh - 112px);
+  padding: 10px 26px calc(96px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg-card);
+  border-radius: 28px 28px 0 0;
+  box-shadow: 0 -10px 28px -8px rgba(40, 30, 20, 0.18);
+  animation: sheetRise 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.04) both;
+}
+@keyframes sheetRise { from { transform: translateY(60%); } }
+[data-design="elegant"][data-theme="dark"] .result-sheet {
+  box-shadow: 0 -10px 28px -8px rgba(0, 0, 0, 0.6), 0 -0.5px 0 rgba(255, 255, 255, 0.06);
+}
+/* Decoration only: the sheet moves with the page, it is never dragged. */
+[data-design="elegant"] .sheet-grab {
+  display: block;
+  width: 36px;
+  height: 5px;
+  border-radius: 3px;
+  margin: 0 auto 18px;
+  background: #DDD5CA;
+}
+[data-design="elegant"][data-theme="dark"] .sheet-grab { background: #3A3631; }
+
+/* Inside the sheet the card is no longer a card: it is the sheet's text. */
+[data-design="elegant"] .result-sheet .result-card,
+[data-design="elegant"][data-theme="dark"] .result-sheet .result-card {
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0;
+  margin: 0 0 22px;
+  overflow: visible;
+  animation: none;
+}
+[data-design="elegant"] .result-sheet .result-card > .card-slab { display: none; }
+[data-design="elegant"] .result-sheet .result-meta-slab { display: block; }
+[data-design="elegant"] .result-sheet .travel-map-wrap { margin: 0 -26px; }
+/* Filled instead of outlined on the card; hover and the saved state keep
+   their own look. */
+[data-design="elegant"] .result-sheet .result-action-btn:not(:hover),
+[data-design="elegant"] .result-sheet .fav-btn:not(.active):not(:hover),
+[data-design="elegant"] .result-sheet .shopping-checklist,
+[data-design="elegant"] .result-sheet .route-planner {
+  background: var(--bg);
+  border-color: transparent;
+  box-shadow: none;
+}
+/* The CHCS mark closes the sheet. Its markup sits inside the card, and moving
+   it would move quiet's too, so the sheet draws it last instead. */
+[data-design="elegant"] .result-sheet .result-branding { display: none; }
+[data-design="elegant"] .result-sheet::after {
+  content: 'CHCS';
+  display: block;
+  margin-top: 26px;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: var(--text-tertiary);
+  opacity: 0.4;
+}
+/* Only today's pick opens on the dagkaart, so the espresso stays unique to it. */
+[data-design="elegant"] .result-cover.is-daily {
+  background: radial-gradient(90% 62% at 50% -6%, rgba(236, 200, 128, 0.62) 0%,
+              rgba(196, 153, 60, 0.30) 34%, rgba(196, 153, 60, 0) 66%),
+              linear-gradient(180deg, #4A3B2A 0%, #2A2420 38%, #1A1714 74%, #120F0C 100%);
+}
+[data-design="elegant"][data-theme="dark"] .result-cover.is-daily {
+  background: radial-gradient(90% 62% at 50% -6%, rgba(236, 200, 128, 0.5) 0%,
+              rgba(196, 153, 60, 0.22) 34%, rgba(196, 153, 60, 0) 66%),
+              linear-gradient(180deg, #3A2E21 0%, #1E1A16 40%, #0F0D0A 80%, #0A0907 100%);
+}
+[data-design="elegant"] .cover-glyph {
+  line-height: 0;
+  color: #E2C27E;
+  filter: drop-shadow(0 0 18px rgba(236, 200, 128, 0.45));
+}
+[data-design="elegant"] .cover-glyph .glyph { width: 64px; height: 64px; }
 
 [data-design="elegant"] .duo-banner {
   gap: 13px;
@@ -4337,6 +4467,10 @@ button.ob-skip:hover { color: var(--teal); }
   [data-design="elegant"] .mood-pill.is-chosen::after,
   [data-design="elegant"] .mood-surprise.is-chosen::after,
   [data-design="elegant"] .duo-banner.is-chosen::after { animation: none; }
+  /* The result page is simply there: no rise, and no fade. The fade is an
+     inline style on the section, which only !important can override. */
+  [data-design="elegant"] .result-sheet { animation: none; }
+  [data-design="elegant"] .result-view { animation: none !important; }
 }
 
 /* Elegant shows no emoji either: app.js strips them at paint time, in every

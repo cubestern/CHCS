@@ -226,6 +226,86 @@ check('Duo question: element and Dutch string', () => {
   assert.strictEqual(get(`I18N_NL['What shall we pick together?']`), 'Wat kiezen we samen?');
 });
 
+// ── Result pages ──────────────────────────────────────────
+check('cover: porcelain tile, or the dagkaart glyph for today\'s pick', () => {
+  assert.strictEqual(get(`CHCSApp.cover('books', false)`),
+    '<div class="result-cover" data-cat="books" aria-hidden="true">' + get(`CHCSApp.tile('books', 'books')`) + '</div>');
+  assert.strictEqual(get(`CHCSApp.cover('food', true)`),
+    '<div class="result-cover is-daily" data-cat="food" aria-hidden="true"><span class="cover-glyph">' + get(`glyph('food')`) + '</span></div>');
+});
+check('_dailyPick: every slot names its item', () => {
+  assert.deepStrictEqual(get(`(() => { const me = Object.create(CHCSApp.prototype);
+    return ['music', 'travel', 'movies', 'books', 'food'].map(s => typeof me._dailyPick(s).id === 'string' && me._dailyPick(s).id.length > 0); })()`),
+    [true, true, true, true, true]);
+});
+check('_isDailyPick: only the pick of the current slot', () => {
+  assert.deepStrictEqual(get(`(() => { const me = Object.create(CHCSApp.prototype); me._dailySlot = () => 'books';
+    const id = me._dailyPick().id, other = BOOKS.find(b => b.id !== id).id;
+    return [me._isDailyPick('books', id), me._isDailyPick('books', other), me._isDailyPick('movies', id)]; })()`),
+    [true, false, false]);
+});
+check('result pages: back button, cover, then the sheet holding the rest', () => {
+  const pages = { Food: "CHCSApp.cover('food', this._isDailyPick('food', m.id))",
+                  Movie: "CHCSApp.cover('movies', this._isDailyPick('movies', m.id))",
+                  Travel: "CHCSApp.cover('travel', this._isDailyPick('travel', tr.id))",
+                  Book: "CHCSApp.cover('books', this._isDailyPick('books', b.id))",
+                  Other: "CHCSApp.cover('other', false)" };
+  // A Windows checkout has CRLF line endings; the method's end is found on LF.
+  const src = appSrc.replace(/\r\n/g, '\n');
+  for (const [name, call] of Object.entries(pages)) {
+    const start = src.indexOf(`  _render${name}Result(`);
+    const body = src.slice(start, src.indexOf('\n  }\n', start));
+    const at = s => body.indexOf(s);
+    assert.ok(at('<section class="view result-view"') > 0, name + ': section class');
+    assert.strictEqual(body.split('CHCSApp.cover(').length, 2, name + ': one cover');
+    assert.strictEqual(body.split('<div class="result-sheet">').length, 2, name + ': one sheet');
+    assert.ok(at('this._backBtn(') < at(call) && at(call) < at('<div class="result-sheet"><span class="sheet-grab" aria-hidden="true"></span>'), name + ': order');
+    assert.ok(at('class="result-sheet"') < at('class="result-actions"'), name + ': actions inside the sheet');
+    assert.ok(/<\/div>\s*<\/section>`/.test(body), name + ': sheet closes the section');
+  }
+});
+// A result page is taller than the screen now, so it must not inherit the
+// scroll of the list it was opened from, or the cover is already gone.
+check('_go: a new screen starts at the top, the same screen keeps its scroll', () => {
+  assert.deepStrictEqual(get(`(() => {
+    const calls = [];
+    Object.assign(globalThis, {
+      location: { pathname: '/search', origin: 'http://x' },
+      history: { pushState: (s, title, p) => { location.pathname = p; } },
+      document: { querySelector: () => null },
+      scrollTo: (x, y) => calls.push([x, y]),
+    });
+    try {
+      const me = Object.create(CHCSApp.prototype); me._path = '/search';
+      me._go('/search', 'Search');
+      const same = calls.length;
+      me._go('/book/book-001', 'A book');
+      return [same, calls];
+    } finally { for (const k of ['location', 'history', 'document', 'scrollTo']) delete globalThis[k]; }
+  })()`), [0, [[0, 0]]]);
+});
+check('_renderOtherResult: the decision starts at the top', () => {
+  assert.deepStrictEqual(get(`(() => {
+    const calls = [];
+    globalThis.scrollTo = (x, y) => calls.push([x, y]);
+    try {
+      const me = Object.create(CHCSApp.prototype);
+      me.recordChoice = () => {}; me._addHistory = () => {};
+      Object.defineProperty(me, '_screen', { value: { set innerHTML(v) {} } });
+      me._renderOtherResult('Pizza');
+      return calls;
+    } finally { delete globalThis.scrollTo; }
+  })()`), [[0, 0]]);
+});
+check('reduced motion: an elegant result page neither fades nor rises', () => {
+  const css = fs.readFileSync(path.join(__dirname, 'style.css'), 'utf8');
+  const block = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+  const body = block.slice(0, block.indexOf('\n}'));
+  // The fade is an inline style on the section, so only !important stops it.
+  assert.ok(/\[data-design="elegant"\] \.result-view \{ animation: none !important; \}/.test(body), 'the section fade');
+  assert.ok(body.includes('[data-design="elegant"] .result-sheet { animation: none; }'), 'the sheet rise');
+});
+
 // ── Report ────────────────────────────────────────────────
 if (failures.length) {
   console.log(`${failures.length} UI check(s) failed:\n`);
