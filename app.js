@@ -503,11 +503,16 @@ class CHCSApp {
   // Only addressable screens push a path. Swipe decks deliberately do not:
   // "the card I happen to be on" is not a place worth linking to, and pushing
   // one entry per swipe would wreck the back button.
+  //
+  // A new screen starts at the top, as a new page would; otherwise a result
+  // page opened from a scrolled list would open with its cover already gone.
+  // Back and forward skip this, because _routeFromLocation adopts the path first.
   _go(path, title) {
     if (this._path === path) { this._setMeta(path, title); return; }
     this._path = path;
     if (location.pathname !== path) history.pushState({}, '', path);
     this._setMeta(path, title);
+    scrollTo(0, 0);
   }
 
   // Without this every deep link would keep advertising the home page as its
@@ -2537,6 +2542,8 @@ class CHCSApp {
         </div>
         </div>
       </section>`;
+    // It stays on /other, so _go never resets the scroll for it.
+    scrollTo(0, 0);
   }
 
   // ── Duo mode: swipe together, first match wins ──────────

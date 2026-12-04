@@ -264,6 +264,47 @@ check('result pages: back button, cover, then the sheet holding the rest', () =>
     assert.ok(/<\/div>\s*<\/section>`/.test(body), name + ': sheet closes the section');
   }
 });
+// A result page is taller than the screen now, so it must not inherit the
+// scroll of the list it was opened from, or the cover is already gone.
+check('_go: a new screen starts at the top, the same screen keeps its scroll', () => {
+  assert.deepStrictEqual(get(`(() => {
+    const calls = [];
+    Object.assign(globalThis, {
+      location: { pathname: '/search', origin: 'http://x' },
+      history: { pushState: (s, title, p) => { location.pathname = p; } },
+      document: { querySelector: () => null },
+      scrollTo: (x, y) => calls.push([x, y]),
+    });
+    try {
+      const me = Object.create(CHCSApp.prototype); me._path = '/search';
+      me._go('/search', 'Search');
+      const same = calls.length;
+      me._go('/book/book-001', 'A book');
+      return [same, calls];
+    } finally { for (const k of ['location', 'history', 'document', 'scrollTo']) delete globalThis[k]; }
+  })()`), [0, [[0, 0]]]);
+});
+check('_renderOtherResult: the decision starts at the top', () => {
+  assert.deepStrictEqual(get(`(() => {
+    const calls = [];
+    globalThis.scrollTo = (x, y) => calls.push([x, y]);
+    try {
+      const me = Object.create(CHCSApp.prototype);
+      me.recordChoice = () => {}; me._addHistory = () => {};
+      Object.defineProperty(me, '_screen', { value: { set innerHTML(v) {} } });
+      me._renderOtherResult('Pizza');
+      return calls;
+    } finally { delete globalThis.scrollTo; }
+  })()`), [[0, 0]]);
+});
+check('reduced motion: an elegant result page neither fades nor rises', () => {
+  const css = fs.readFileSync(path.join(__dirname, 'style.css'), 'utf8');
+  const block = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+  const body = block.slice(0, block.indexOf('\n}'));
+  // The fade is an inline style on the section, so only !important stops it.
+  assert.ok(/\[data-design="elegant"\] \.result-view \{ animation: none !important; \}/.test(body), 'the section fade');
+  assert.ok(body.includes('[data-design="elegant"] .result-sheet { animation: none; }'), 'the sheet rise');
+});
 
 // ── Report ────────────────────────────────────────────────
 if (failures.length) {

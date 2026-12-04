@@ -4467,8 +4467,10 @@ button.ob-skip:hover { color: var(--teal); }
   [data-design="elegant"] .mood-pill.is-chosen::after,
   [data-design="elegant"] .mood-surprise.is-chosen::after,
   [data-design="elegant"] .duo-banner.is-chosen::after { animation: none; }
-  /* The result sheet is simply there, without rising. */
+  /* The result page is simply there: no rise, and no fade. The fade is an
+     inline style on the section, which only !important can override. */
   [data-design="elegant"] .result-sheet { animation: none; }
+  [data-design="elegant"] .result-view { animation: none !important; }
 }
 
 /* Elegant shows no emoji either: app.js strips them at paint time, in every
