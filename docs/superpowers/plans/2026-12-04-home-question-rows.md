@@ -292,7 +292,7 @@ git commit -m "Elegant: question-only rows on home and a chosen state without th
 - [ ] **Step 2: Check for em-dashes and run the checks.**
 
   Run:
-  1. `grep -cP '\x{2014}' CLAUDE.md docs/superpowers/plans/2026-12-04-home-question-rows.md app.js style.css check-ui.js data/i18n.js`
+  1. `grep -c $'\xe2\x80\x94' CLAUDE.md docs/superpowers/plans/2026-12-04-home-question-rows.md app.js style.css check-ui.js data/i18n.js`
   2. `node check-ui.js`
   3. `node check-data.js`
 
