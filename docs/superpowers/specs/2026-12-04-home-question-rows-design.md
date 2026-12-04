@@ -1,6 +1,6 @@
 # Home question rows: design
 
-Date: 2026-12-04. Status: approved by Steven on 2026-12-04.
+Date: 2026-12-04. Status: approved by Steven on 2026-12-04, amended during the build (see the end).
 
 ## Intent
 
@@ -86,3 +86,10 @@ Those rows keep their 40px tile and their two lines. Their existing "last picked
   - no console errors.
 - Quiet is unchanged on home and on the mood screens, checked with before/after element rects.
 - `?v=` is bumped on `style.css`, `app.js` and `data/i18n.js`.
+
+## Amendments during build
+
+Two measurements in the browser did not fit the design above. Both were settled during the build and are open for Steven to overrule.
+
+- **The Duo string is "What shall we pick together?"** In English, "What should we pick together?" measured 225px against 222px of room at 375px, so it could not stay on one line. "Shall" fits (209px) and reads the same. The Dutch "Wat kiezen we samen?" is unchanged. The alternative was tighter letter-spacing on that one row.
+- **A question that does not fit wraps.** At 320px in English, "What should I listen to?" and the Duo question are a few pixels too wide. They wrap onto two balanced lines (`text-wrap: balance`, 58px rows) instead of taking an ellipsis, because an ellipsis would hide words of a question. Everything else, and all of Dutch at 320px, stays on one line at 52px.
