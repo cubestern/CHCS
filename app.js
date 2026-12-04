@@ -1468,13 +1468,27 @@ class CHCSApp {
     else this.checkedItems.add(item);
     localStorage.setItem('chcs_checked', JSON.stringify([...this.checkedItems]));
     const el = document.querySelector(`[data-item="${CSS.escape(item)}"]`);
-    if (el) el.classList.toggle('checked');
+    if (!el) return;
+    el.classList.toggle('checked');
+    this._syncChecklist(el.closest('.shopping-checklist'));
   }
 
   clearChecklist() {
     this.checkedItems.clear();
     localStorage.removeItem('chcs_checked');
     document.querySelectorAll('.checklist-item.checked').forEach(el => el.classList.remove('checked'));
+    document.querySelectorAll('.shopping-checklist').forEach(list => this._syncChecklist(list));
+  }
+
+  // A tick updates the count and the clear button in place: repainting the
+  // page instead would throw away the scroll position.
+  _syncChecklist(list) {
+    if (!list) return;
+    const done = list.querySelectorAll('.checklist-item.checked').length;
+    const count = list.querySelector('.checklist-count');
+    if (count) count.textContent = `${done}/${list.querySelectorAll('.checklist-item').length}`;
+    const clear = list.querySelector('.checklist-clear');
+    if (clear) clear.hidden = done === 0;
   }
 
   _checklistHTML(ingredients, title = null) {
@@ -1493,7 +1507,7 @@ class CHCSApp {
         <span class="checklist-count">${count}/${ingredients.length}</span>
       </div>
       <div class="checklist-items">${items}</div>
-      ${count > 0 ? `<button class="checklist-clear" onclick="app.clearChecklist()">${t('Uncheck all')}</button>` : ''}
+      <button class="checklist-clear"${count ? '' : ' hidden'} onclick="app.clearChecklist()">${t('Uncheck all')}</button>
     </div>`;
   }
 
@@ -2553,8 +2567,8 @@ class CHCSApp {
                 open: m => { this.currentMovie = m; this._renderMovieResult(m); } },
       food:   { label: 'Food', emoji: '🍽️', desc: 'What are we eating?', pool: MEALS, inner: m => this._swipeMealInner(m), name: m => m.name,
                 open: m => { this.currentMeal = m; this.foodMode = 'tonight'; this._renderFoodResult(m); } },
-      travel: { label: 'Travel', emoji: '✈️', desc: 'Where are we going?', pool: TRAVEL, inner: t => this._swipeTravelInner(t), name: t => t.name,
-                open: t => { this.currentTravel = t; this._renderTravelResult(t); } },
+      travel: { label: 'Travel', emoji: '✈️', desc: 'Where are we going?', pool: TRAVEL, inner: tr => this._swipeTravelInner(tr), name: tr => tr.name,
+                open: tr => { this.currentTravel = tr; this._renderTravelResult(tr); } },
     };
   }
 

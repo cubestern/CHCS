@@ -226,6 +226,88 @@ check('Duo question: element and Dutch string', () => {
   assert.strictEqual(get(`I18N_NL['What shall we pick together?']`), 'Wat kiezen we samen?');
 });
 
+// ── Duo ───────────────────────────────────────────────────
+check('_duoConfig: no arrow parameter named t, which would shadow t()', () => {
+  const src = get(`CHCSApp.prototype._duoConfig.toString()`);
+  assert.deepStrictEqual(src.match(/\bt\s*=>|[(,]\s*t\s*[,)]\s*=>/g) || [], []);
+});
+
+// ── Shopping checklist ────────────────────────────────────
+// A fake checklist in a fake document, so toggleCheck and clearChecklist can
+// run without a browser. It answers only the selectors the checklist uses.
+vm.runInContext(`
+  function __checklist(names, ticked) {
+    const list = { count: { textContent: '' }, clear: { hidden: false }, items: [] };
+    for (const name of names) {
+      const s = new Set(ticked.includes(name) ? ['checked'] : []);
+      list.items.push({ name, closest: sel => sel === '.shopping-checklist' ? list : null, classList: {
+        add: c => s.add(c), remove: c => s.delete(c), contains: c => s.has(c),
+        toggle: c => s.has(c) ? !s.delete(c) : !!s.add(c) } });
+    }
+    const all = sel => sel === '.checklist-item' ? list.items
+      : sel === '.checklist-item.checked' ? list.items.filter(e => e.classList.contains('checked'))
+      : sel === '.shopping-checklist' ? [list] : [];
+    list.querySelector = sel => sel === '.checklist-count' ? list.count : sel === '.checklist-clear' ? list.clear : null;
+    list.querySelectorAll = all;
+    document = { querySelector: sel => list.items.find(e => sel === '[data-item="' + e.name + '"]') || null, querySelectorAll: all };
+    CSS = { escape: s => s };
+    const app = Object.create(CHCSApp.prototype);
+    app.checkedItems = new Set(ticked);
+    return { list, app };
+  }
+`, ctx);
+
+check('checklist: ticking follows the count and the clear button in place', () => {
+  assert.deepStrictEqual(get(`(() => {
+    const { list, app } = __checklist(['eggs', 'milk', 'rice'], ['eggs']);
+    const seen = [];
+    for (const item of ['milk', 'eggs', 'milk']) { app.toggleCheck(item); seen.push([list.count.textContent, list.clear.hidden]); }
+    return seen;
+  })()`), [['2/3', false], ['1/3', false], ['0/3', true]]);
+});
+check('checklist: Uncheck all resets the count and hides itself', () => {
+  assert.deepStrictEqual(get(`(() => {
+    const { list, app } = __checklist(['eggs', 'milk'], ['eggs', 'milk']);
+    app.clearChecklist();
+    return [list.count.textContent, list.clear.hidden, app.checkedItems.size];
+  })()`), ['0/2', true, 0]);
+});
+check('checklist: the clear button is always there, hidden at zero', () => {
+  const html = (ticked) => get(`(() => { const a = Object.create(CHCSApp.prototype); a.checkedItems = new Set(${JSON.stringify(ticked)}); return a._checklistHTML(['eggs', 'milk']); })()`);
+  assert.ok(html([]).includes('<button class="checklist-clear" hidden'));
+  assert.ok(html([]).includes('<span class="checklist-count">0/2</span>'));
+  assert.ok(html(['milk']).includes('<button class="checklist-clear" onclick'));
+});
+
+// ── Styles ────────────────────────────────────────────────
+const cssSrc = fs.readFileSync(path.join(__dirname, 'style.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+// Innermost rules only: a rule inside @media comes back without its wrapper.
+const cssRules = (src) => [...src.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+  .map(m => ({ sels: m[1].split(',').map(s => s.trim()), body: m[2] }));
+// The bodies of every @media block whose query matches.
+function mediaBlocks(src, query) {
+  const out = [];
+  for (let i = src.indexOf('@media'); i !== -1; i = src.indexOf('@media', i + 1)) {
+    const open = src.indexOf('{', i);
+    if (!query.test(src.slice(i, open))) continue;
+    let depth = 1, j = open + 1;
+    for (; depth && j < src.length; j++) depth += src[j] === '{' ? 1 : src[j] === '}' ? -1 : 0;
+    out.push(src.slice(open + 1, j - 1));
+  }
+  return out;
+}
+
+check('route planner input: 16px wherever it is sized, so iOS does not zoom on focus', () => {
+  const sized = cssRules(cssSrc).filter(r => r.sels.some(s => s.includes('.travel-from-input') && !s.includes('::')) && /font-size/.test(r.body));
+  assert.ok(sized.length > 0, 'no rule sizes .travel-from-input');
+  assert.deepStrictEqual(sized.filter(r => !/font-size\s*:\s*16px\s*(;|$)/.test(r.body)).map(r => r.sels.join(', ')), []);
+});
+check('reduced motion: every view appears without the fade, in both designs', () => {
+  const rules = mediaBlocks(cssSrc, /prefers-reduced-motion:\s*reduce/).flatMap(cssRules);
+  assert.ok(rules.some(r => r.sels.includes('.view') && /animation\s*:\s*none\s*!important/.test(r.body)),
+    'no `.view { animation: none !important }` under prefers-reduced-motion');
+});
+
 // ── Result pages ──────────────────────────────────────────
 check('cover: porcelain tile, or the dagkaart glyph for today\'s pick', () => {
   assert.strictEqual(get(`CHCSApp.cover('books', false)`),
@@ -298,9 +380,8 @@ check('_renderOtherResult: the decision starts at the top', () => {
   })()`), [[0, 0]]);
 });
 check('reduced motion: an elegant result page neither fades nor rises', () => {
-  const css = fs.readFileSync(path.join(__dirname, 'style.css'), 'utf8');
-  const block = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
-  const body = block.slice(0, block.indexOf('\n}'));
+  // Every reduced-motion block, not just the first: the base styles hold one too.
+  const body = mediaBlocks(cssSrc, /prefers-reduced-motion:\s*reduce/).join('\n');
   // The fade is an inline style on the section, so only !important stops it.
   assert.ok(/\[data-design="elegant"\] \.result-view \{ animation: none !important; \}/.test(body), 'the section fade');
   assert.ok(body.includes('[data-design="elegant"] .result-sheet { animation: none; }'), 'the sheet rise');
