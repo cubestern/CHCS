@@ -1,6 +1,6 @@
 # Home question rows: design
 
-Date: 2026-12-04. Status: draft, waiting for Steven's approval.
+Date: 2026-12-04. Status: approved by Steven on 2026-12-04.
 
 ## Intent
 
