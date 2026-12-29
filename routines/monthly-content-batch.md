@@ -35,7 +35,7 @@ Then: runNumber % 5 determines the category:
 - 0 → MEALS
 - 1 → MOVIES
 - 2 → TRAVEL
-- 3 → PLAYLISTS
+- 3 → PLAYLISTS is paused (Spotify URLs cannot be verified in the routine's sandbox): use BOOKS instead
 - 4 → BOOKS
 
 Add exactly 40 new entries to ONE category.
@@ -76,8 +76,9 @@ Read 20 random existing entries before writing. Match the voice:
 - Playlists: real Spotify playlists with working URLs (verify the URLs exist)
 - Books: fiction and non-fiction, mix of languages, specific pitch per book
 
-For playlists specifically: the spotifyUrl MUST be a real, working Spotify
-playlist URL. Do not invent IDs. If you can't verify, skip playlists this round.
+Playlists are currently skipped by this routine (the sandbox blocks
+open.spotify.com, so URLs cannot be verified). Never invent Spotify IDs. Re-enable
+slot 3 only once Spotify is reachable.
 
 ## Step 5: Append to data file
 Add entries directly to the relevant `data/*.js` file before the closing `];`.
