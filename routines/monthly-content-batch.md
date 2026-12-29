@@ -23,7 +23,6 @@ Read these files in full before doing anything:
 - data/meals.js (first 30 + last 10 entries, for voice)
 - data/movies.js (first 30 + last 10 entries, for voice)
 - data/travel.js (first 20 + last 10 entries, for voice)
-- data/playlists.js (first 20 + last 10 entries, for voice)
 - data/books.js (first 20 + last 10 entries, for voice)
 
 ## Step 2: Pick the category for this run
@@ -31,12 +30,11 @@ Determine today's run number from the current date:
   runNumber = (month - 1) * 2 + (day >= 15 ? 1 : 0)
   (where month = 1–12, day = day of month)
 
-Then: runNumber % 5 determines the category:
+Then: runNumber % 4 determines the category:
 - 0 → MEALS
 - 1 → MOVIES
 - 2 → TRAVEL
-- 3 → PLAYLISTS is paused (Spotify URLs cannot be verified in the routine's sandbox): use BOOKS instead
-- 4 → BOOKS
+- 3 → BOOKS
 
 Add exactly 40 new entries to ONE category.
 
@@ -73,12 +71,9 @@ Read 20 random existing entries before writing. Match the voice:
 - Movies: hidden gems, 2024–2026 releases, international cinema, cult films
 - Meals: ONE specific dish (not a vague "bowl"), with a clear technique or origin
 - Travel: places Steven could actually go that aren't on every list
-- Playlists: real Spotify playlists with working URLs (verify the URLs exist)
 - Books: fiction and non-fiction, mix of languages, specific pitch per book
 
-Playlists are currently skipped by this routine (the sandbox blocks
-open.spotify.com, so URLs cannot be verified). Never invent Spotify IDs. Re-enable
-slot 3 only once Spotify is reachable.
+Playlists are not part of this routine (Spotify URLs cannot be verified from the sandbox), so never add them here.
 
 ## Step 5: Append to data file
 Add entries directly to the relevant `data/*.js` file before the closing `];`.
